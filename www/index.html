@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>My Daily Life · 每日生活记录</title>
+
+  <!-- ── PWA & iOS 主屏幕配置 ── -->
+  <link rel="manifest" href="./manifest.json"/>
+  <meta name="theme-color" content="#1a1a2e"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+
+  <!-- iOS Safari 专属 -->
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Daily Life"/>
+  <link rel="apple-touch-icon" href="./icons/icon-192.png"/>
+  <link rel="apple-touch-icon" sizes="152x152" href="./icons/icon-152.png"/>
+  <link rel="apple-touch-icon" sizes="144x144" href="./icons/icon-144.png"/>
+
+  <!-- iOS 启动画面（竖屏） -->
+  <link rel="apple-touch-startup-image"
+    media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)"
+    href="./icons/splash-1170x2532.png"/>
+  <link rel="apple-touch-startup-image"
+    media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)"
+    href="./icons/splash-1125x2436.png"/>
+  <link rel="apple-touch-startup-image"
+    media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)"
+    href="./icons/splash-828x1792.png"/>
+
+  <!-- 描述（SEO + 分享预览） -->
+  <meta name="description" content="记录每一天，追踪习惯，成就更好的自己。"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; padding: 40px 16px 60px;
+    }
+
+    /* ── 顶部 ── */
+    .hero { text-align: center; margin-bottom: 40px; }
+    .hero .app-title {
+      font-size: 2.6rem; font-weight: 800; color: #fff;
+      letter-spacing: 2px; text-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .hero .app-title span { color: #4ca1af; }
+    .hero .tagline {
+      color: rgba(255,255,255,0.55); font-size: 1rem; margin-top: 8px;
+    }
+    .hero .date-today {
+      margin-top: 14px; display: inline-block;
+      background: rgba(255,255,255,0.1); backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 30px; padding: 8px 24px;
+      color: #fff; font-size: 0.95rem; font-weight: 600;
+    }
+
+    /* ── 进度环 ── */
+    .progress-ring-container {
+      display: flex; justify-content: center; gap: 32px;
+      flex-wrap: wrap; margin-bottom: 40px;
+    }
+    .ring-item { text-align: center; }
+    .ring-item svg { transform: rotate(-90deg); }
+    .ring-item .ring-label {
+      font-size: 0.78rem; color: rgba(255,255,255,0.6);
+      margin-top: 6px; font-weight: 600; text-transform: uppercase;
+    }
+    .ring-item .ring-num {
+      font-size: 1rem; color: #fff; font-weight: 700;
+      margin-top: 2px;
+    }    /* ── 卡片网格 ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+      width: 100%; max-width: 820px;
+      margin-bottom: 36px;
+    }
+    @media (max-width: 560px) { .cards-grid { grid-template-columns: 1fr; } }
+    /* 第5张卡跨两列 */
+    .card-habit { grid-column: 1 / -1; background: linear-gradient(135deg, #0f0c29, #302b63); min-height: 100px; }
+    .card-habit::before { background: #fff; }
+    /* 横向布局 */
+    .nav-card.card-habit { flex-direction: row; align-items: center; gap: 20px; padding: 22px 28px; min-height: unset; }
+    .nav-card.card-habit .card-icon { font-size: 2.2rem; margin-bottom: 0; }
+    .nav-card.card-habit .card-info { flex: 1; }
+    .nav-card.card-habit .card-name { margin-bottom: 3px; }
+    .nav-card.card-habit .card-badge { margin-top: 0; }
+    .nav-card.card-habit .arrow { position: static; transform: none; font-size: 1.3rem; }
+
+    .nav-card {
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-decoration: none;
+      display: flex; flex-direction: column;
+      position: relative; overflow: hidden;
+      transition: transform 0.25s, box-shadow 0.25s;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      min-height: 180px;
+    }
+    .nav-card::before {
+      content: ''; position: absolute;
+      top: -30px; right: -30px;
+      width: 120px; height: 120px; border-radius: 50%;
+      opacity: 0.15;
+    }    .nav-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.45);    }    .card-todo    { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+    .card-fitness { background: linear-gradient(135deg, #be185d, #e11d7a); }
+    .card-time    { background: linear-gradient(135deg, #0d9488, #0891b2); }
+    .card-summary { background: linear-gradient(135deg, #1d4ed8, #4f46e5); }
+
+    .card-todo::before    { background: #fff; }
+    .card-time::before    { background: #fff; }
+    .card-fitness::before { background: #fff; }
+    .card-summary::before { background: #fff; }
+
+    .nav-card .card-icon {
+      font-size: 2.8rem; margin-bottom: 12px;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.2));
+    }
+    .nav-card .card-name {
+      font-size: 1.25rem; font-weight: 800; color: #fff;
+      letter-spacing: 0.5px; margin-bottom: 6px;
+    }
+    .nav-card .card-desc {
+      font-size: 0.83rem; color: rgba(255,255,255,0.75);
+      line-height: 1.5; flex: 1;
+    }
+    .nav-card .card-badge {
+      display: inline-block; margin-top: 14px;
+      background: rgba(255,255,255,0.2); border-radius: 12px;
+      padding: 4px 12px; font-size: 0.78rem; color: #fff;
+      font-weight: 600; backdrop-filter: blur(4px);
+    }
+    .nav-card .arrow {
+      position: absolute; right: 22px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.5rem; color: rgba(255,255,255,0.4);
+      transition: right 0.2s, color 0.2s;
+    }
+    .nav-card:hover .arrow {
+      right: 16px; color: rgba(255,255,255,0.9);
+    }    /* ── 底部提示 ── */
+    .footer-tip {
+      text-align: center; color: rgba(255,255,255,0.3);
+      font-size: 0.82rem; margin-top: 10px;
+    }
+
+    /* ── 数据管理面板 ── */
+    .data-panel {
+      width: 100%; max-width: 820px;
+      margin-bottom: 28px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 18px;
+      padding: 18px 24px;
+    }
+    .data-panel-header {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 14px;
+    }
+    .data-panel-title {
+      font-size: 0.88rem; font-weight: 800; color: rgba(255,255,255,0.7);
+      letter-spacing: 1.5px; text-transform: uppercase;
+    }
+    .data-panel-title span { font-size: 1rem; margin-right: 4px; }
+    .data-panel-body {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .data-btn {
+      display: flex; align-items: center; gap: 7px;
+      border: none; border-radius: 12px;
+      font-size: 0.82rem; font-weight: 700; padding: 10px 18px;
+      cursor: pointer; transition: opacity 0.2s, transform 0.15s;
+      letter-spacing: 0.3px;
+    }
+    .data-btn:hover { opacity: 0.85; transform: scale(1.03); }
+    .data-btn:active { transform: scale(0.97); }
+    .btn-export {
+      background: linear-gradient(90deg, #0d9488, #0891b2);
+      color: #fff;
+    }
+    .btn-import {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2) !important;
+      color: rgba(255,255,255,0.8);
+    }
+    .data-panel-hint {
+      font-size: 0.73rem; color: rgba(255,255,255,0.3);
+      line-height: 1.5; margin-top: 10px;
+    }
+    /* 导入成功/失败提示 */
+    .data-msg {
+      font-size: 0.78rem; border-radius: 8px;
+      padding: 6px 14px; line-height: 1.5;
+      display: none;
+    }
+    .data-msg.show { display: inline-block; }
+    .data-msg.ok   { color: #4ade80; background: rgba(74,222,128,0.1); }
+    .data-msg.err  { color: #f87171; background: rgba(248,113,113,0.1); }
+
+    /* ── 每日提醒面板 ── */
+    .reminder-panel {
+      width: 100%; max-width: 820px;
+      margin-bottom: 28px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 20px 24px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .reminder-panel .rp-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .reminder-panel .rp-title {
+      font-size: 0.92rem; font-weight: 800; color: rgba(255,255,255,0.85);
+      letter-spacing: 1.5px; text-transform: uppercase;
+    }
+    .reminder-panel .rp-title span { font-size: 1.1rem; margin-right: 6px; }
+    /* 开关 */
+    .toggle-wrap { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .toggle-wrap .toggle-label { font-size: 0.8rem; color: rgba(255,255,255,0.5); }
+    .toggle {
+      position: relative; width: 44px; height: 24px;
+      background: rgba(255,255,255,0.15); border-radius: 12px;
+      transition: background 0.3s; flex-shrink: 0;
+    }
+    .toggle.on { background: linear-gradient(90deg, #4ca1af, #2c3e50); }
+    .toggle::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #fff; transition: left 0.3s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+    .toggle.on::after { left: 23px; }
+    /* 时间选择器行 */
+    .rp-body {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+      overflow: hidden; max-height: 0; opacity: 0;
+      transition: max-height 0.4s ease, opacity 0.3s ease;
+    }
+    .rp-body.visible { max-height: 200px; opacity: 1; }
+    .rp-label { font-size: 0.82rem; color: rgba(255,255,255,0.55); }
+    .rp-time-input {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px; color: #fff; font-size: 1.1rem; font-weight: 700;
+      padding: 8px 14px; outline: none; width: 110px; text-align: center;
+      cursor: pointer;
+    }
+    .rp-time-input::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.6; }
+    .rp-save-btn {
+      background: linear-gradient(90deg, #4ca1af, #2c3e50);
+      border: none; border-radius: 10px; color: #fff;
+      font-size: 0.83rem; font-weight: 700; padding: 9px 20px;
+      cursor: pointer; transition: opacity 0.2s, transform 0.15s;
+      letter-spacing: 0.5px;
+    }
+    .rp-save-btn:hover { opacity: 0.85; transform: scale(1.03); }
+    .rp-status {
+      font-size: 0.78rem; color: rgba(255,255,255,0.45);
+      background: rgba(0,0,0,0.2); border-radius: 8px;
+      padding: 6px 14px; text-align: center; line-height: 1.5;
+    }    .rp-status.ok { color: #4ade80; }
+    .rp-status.warn { color: #fbbf24; }
+
+    /* ── 页面内 Toast 通知（iOS 回退方案）── */
+    .in-app-toast {
+      position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-120px);
+      z-index: 9999;
+      min-width: 280px; max-width: 90vw;
+      background: linear-gradient(135deg, #1a1a2e, #0f3460);
+      border: 1px solid rgba(76,161,175,0.6);
+      border-radius: 18px;
+      padding: 16px 20px 14px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+      transition: transform 0.45s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .in-app-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .toast-header {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+    }
+    .toast-icon { font-size: 1.3rem; }
+    .toast-title {
+      font-size: 0.88rem; font-weight: 800; color: #fff; letter-spacing: 0.5px;
+    }
+    .toast-close {
+      margin-left: auto; background: none; border: none;
+      color: rgba(255,255,255,0.4); font-size: 1rem; cursor: pointer;
+      padding: 0 2px; line-height: 1;
+    }
+    .toast-close:hover { color: #fff; }
+    .toast-body {
+      font-size: 0.82rem; color: rgba(255,255,255,0.75);
+      line-height: 1.6;
+    }
+    .toast-body p { margin: 2px 0; }
+
+    /* ── PWA 安装引导横幅 ── */
+    .pwa-install-banner {
+      width: 100%; max-width: 820px;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, rgba(76,161,175,0.18), rgba(44,62,80,0.25));
+      border: 1px solid rgba(76,161,175,0.45);
+      border-radius: 20px;
+      padding: 20px 22px 18px;
+      position: relative;
+      animation: bannerSlideIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+      box-shadow: 0 4px 24px rgba(76,161,175,0.18);
+    }
+    @keyframes bannerSlideIn {
+      from { opacity: 0; transform: translateY(-16px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pwa-banner-close {
+      position: absolute; top: 12px; right: 14px;
+      background: rgba(255,255,255,0.1); border: none;
+      color: rgba(255,255,255,0.5); font-size: 1rem;
+      width: 28px; height: 28px; border-radius: 50%;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s, color 0.2s; line-height: 1;
+    }
+    .pwa-banner-close:hover { background: rgba(255,255,255,0.2); color: #fff; }
+    .pwa-banner-head {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 14px; padding-right: 30px;
+    }
+    .pwa-banner-icon { font-size: 1.5rem; flex-shrink: 0; }
+    .pwa-banner-title {
+      font-size: 0.95rem; font-weight: 800; color: #fff;
+      letter-spacing: 0.8px;
+    }
+    .pwa-banner-sub {
+      font-size: 0.78rem; color: rgba(255,255,255,0.55);
+      margin-top: 2px; line-height: 1.4;
+    }
+    /* 步骤列表 */
+    .pwa-steps {
+      display: flex; align-items: center;
+      gap: 0; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .pwa-step {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 5px; flex: 1; min-width: 70px;
+    }
+    .pwa-step-icon {
+      width: 44px; height: 44px; border-radius: 13px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.18);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      transition: transform 0.2s;
+    }
+    .pwa-step:hover .pwa-step-icon { transform: scale(1.1); }
+    .pwa-step-label {
+      font-size: 0.68rem; color: rgba(255,255,255,0.6);
+      text-align: center; line-height: 1.3;
+      font-weight: 600;
+    }
+    .pwa-step-arrow {
+      font-size: 1rem; color: rgba(76,161,175,0.7);
+      flex-shrink: 0; margin: 0 2px; padding-bottom: 16px;
+    }
+    /* 底部提示条 */
+    .pwa-banner-tip {
+      font-size: 0.74rem; color: rgba(255,255,255,0.38);
+      text-align: center; padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    /* 高亮"分享"按钮动画 */
+    .pwa-step.pwa-step-highlight .pwa-step-icon {
+      background: rgba(76,161,175,0.3);
+      border-color: #4ca1af;
+      box-shadow: 0 0 12px rgba(76,161,175,0.5);
+      animation: pulseStep 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseStep {
+      0%, 100% { box-shadow: 0 0 8px rgba(76,161,175,0.4); }
+      50%       { box-shadow: 0 0 20px rgba(76,161,175,0.8); }
+    }/* ── 今日进度概览（卡片式） ── */
+    .today-overview {
+      width: 100%; max-width: 820px;
+      margin-bottom: 28px;
+    }    .today-overview .overview-title {
+      text-align: center; color: rgba(255,255,255,0.6);
+      font-size: 0.95rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; margin-bottom: 16px;
+    }
+    .overview-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 600px) {
+      .overview-cards { grid-template-columns: repeat(2, 1fr); }
+    }
+    .ov-card {
+      border-radius: 18px;
+      padding: 20px 14px 16px;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 10px;
+      position: relative; overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: default;
+    }
+    .ov-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+    .ov-card::after {
+      content: ''; position: absolute;
+      bottom: -18px; right: -18px;
+      width: 70px; height: 70px; border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+    }    .ov-todo    { background: linear-gradient(145deg, #3730a3, #4f46e5); box-shadow: 0 6px 24px rgba(79,70,229,0.45); }
+    .ov-time    { background: linear-gradient(145deg, #0f766e, #0d9488); box-shadow: 0 6px 24px rgba(13,148,136,0.4); }
+    .ov-fitness { background: linear-gradient(145deg, #9d174d, #be185d); box-shadow: 0 6px 24px rgba(190,24,93,0.4); }
+    .ov-summary { background: linear-gradient(145deg, #1e40af, #1d4ed8); box-shadow: 0 6px 24px rgba(29,78,216,0.45); }/* 圆形进度环 —— Apple Watch 风格 */
+    .ring-wrap {
+      position: relative; width: 110px; height: 110px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ring-wrap svg { position: absolute; top: 0; left: 0; }
+    .ring-bg  { fill: none; stroke: rgba(255,255,255,0.10); stroke-width: 11; }
+    .ring-prog {
+      fill: none; stroke-width: 11; stroke-linecap: round;
+      transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-origin: center;
+      transform: rotate(-90deg);
+    }    .ring-todo-s    { stroke: url(#g-todo);    filter: drop-shadow(0 0 6px rgba(99,102,241,0.75)); }
+    .ring-time-s    { stroke: url(#g-time);    filter: drop-shadow(0 0 6px rgba(13,148,136,0.75)); }
+    .ring-fitness-s { stroke: url(#g-fitness); filter: drop-shadow(0 0 6px rgba(244,114,182,0.75)); }
+    .ring-summary-s { stroke: url(#g-summary); filter: drop-shadow(0 0 6px rgba(59,130,246,0.75)); }.ring-inner {
+      display: flex; flex-direction: column; align-items: center;
+      line-height: 1.1; z-index: 1;
+    }
+    .ring-icon { font-size: 1.6rem; }    .ov-name {
+      font-size: 0.82rem; font-weight: 800; color: rgba(255,255,255,0.9);
+      letter-spacing: 0.5px; text-transform: uppercase; text-align: center;
+    }
+    .ov-badge {
+      font-size: 0.78rem; color: rgba(255,255,255,0.65);
+      background: rgba(0,0,0,0.25); border-radius: 10px;
+      padding: 4px 12px; text-align: center; line-height: 1.4;
+      min-height: 26px; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── 激励语 ── */
+    .quote-block {
+      width: 100%; max-width: 820px;
+      text-align: center; margin-bottom: 32px;
+      padding: 20px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 14px; border: 1px solid rgba(255,255,255,0.1);
+    }
+    .quote-text { color: rgba(255,255,255,0.8); font-size: 0.97rem; font-style: italic; line-height: 1.6; }
+    .quote-author { color: rgba(255,255,255,0.4); font-size: 0.8rem; margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部英雄区 -->
+  <div class="hero">
+    <div class="app-title">MY <span>DAILY</span> LIFE</div>
+    <div class="tagline">记录每一天 · 成就更好的自己</div>
+    <div class="date-today" id="heroDate">加载中...</div>
+  </div>
+
+  <!-- 激励语 -->
+  <div class="quote-block">
+    <div class="quote-text" id="quoteText"></div>
+    <div class="quote-author" id="quoteAuthor"></div>
+  </div>
+  <!-- 今日概览 -->
+  <div class="today-overview">
+    <div class="overview-title">📊 今日进度概览</div>
+    <div class="overview-cards">
+
+      <!-- SVG 渐变定义 -->
+      <svg width="0" height="0" style="position:absolute">
+        <defs>          <linearGradient id="g-todo" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#818cf8"/>
+            <stop offset="100%" stop-color="#a78bfa"/>
+          </linearGradient>
+          <linearGradient id="g-time" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#2dd4bf"/>
+            <stop offset="100%" stop-color="#38bdf8"/>
+          </linearGradient>
+          <linearGradient id="g-fitness" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#f472b6"/>
+            <stop offset="100%" stop-color="#fb7185"/>
+          </linearGradient>
+          <linearGradient id="g-summary" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#60a5fa"/>
+            <stop offset="100%" stop-color="#818cf8"/>
+          </linearGradient>
+        </defs>
+      </svg>      <!-- TO DO -->
+      <div class="ov-card ov-todo">
+        <div class="ring-wrap">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <circle class="ring-bg" cx="55" cy="55" r="43"/>
+            <circle class="ring-prog ring-todo-s" id="ring-todo" cx="55" cy="55" r="43"
+              stroke-dasharray="270.2" stroke-dashoffset="270.2"/>
+          </svg>          <div class="ring-inner"><span class="ring-icon">✅</span></div>
+        </div>
+        <div class="ov-name">To Do List</div>
+        <div class="ov-badge" id="badge-todo">· · ·</div>
+      </div>
+
+      <!-- MY TIME -->
+      <div class="ov-card ov-time">
+        <div class="ring-wrap">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <circle class="ring-bg" cx="55" cy="55" r="43"/>
+            <circle class="ring-prog ring-time-s" id="ring-time" cx="55" cy="55" r="43"
+              stroke-dasharray="270.2" stroke-dashoffset="270.2"/>
+          </svg>          <div class="ring-inner"><span class="ring-icon">⏰</span></div>
+        </div>
+        <div class="ov-name">My Time</div>
+        <div class="ov-badge" id="badge-time">· · ·</div>
+      </div>
+
+      <!-- FITNESS -->
+      <div class="ov-card ov-fitness">
+        <div class="ring-wrap">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <circle class="ring-bg" cx="55" cy="55" r="43"/>
+            <circle class="ring-prog ring-fitness-s" id="ring-fitness" cx="55" cy="55" r="43"
+              stroke-dasharray="270.2" stroke-dashoffset="270.2"/>          </svg>          <div class="ring-inner"><span class="ring-icon">🍃</span></div>
+        </div>
+        <div class="ov-name">Fitness & Diet</div>
+        <div class="ov-badge" id="badge-fitness">· · ·</div>
+      </div>
+
+      <!-- SUMMARY -->
+      <div class="ov-card ov-summary">
+        <div class="ring-wrap">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <circle class="ring-bg" cx="55" cy="55" r="43"/>
+            <circle class="ring-prog ring-summary-s" id="ring-summary" cx="55" cy="55" r="43"
+              stroke-dasharray="270.2" stroke-dashoffset="270.2"/>
+          </svg>          <div class="ring-inner"><span class="ring-icon">📝</span></div>
+        </div>
+        <div class="ov-name">Summary</div>
+        <div class="ov-badge" id="badge-summary">· · ·</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 四大功能卡片 -->
+  <div class="cards-grid">    <a href="todo-list.html" class="nav-card card-todo">
+      <div class="card-icon">✅</div>
+      <div class="card-name">TO DO LIST</div>
+      <span class="card-badge">Track every important task</span>
+      <span class="arrow">›</span>
+    </a>
+    <a href="fitness-diet.html" class="nav-card card-fitness">
+      <div class="card-icon">🍃</div>
+      <div class="card-name">FITNESS & DIET</div>
+      <span class="card-badge">Log your workouts & meals daily</span>
+      <span class="arrow">›</span>
+    </a>
+    <a href="schedule.html" class="nav-card card-time">
+      <div class="card-icon">⏰</div>
+      <div class="card-name">MY TIME</div>
+      <span class="card-badge">Plan every moment wisely</span>
+      <span class="arrow">›</span>
+    </a>
+    <a href="summary.html" class="nav-card card-summary">
+      <div class="card-icon">📝</div>
+      <div class="card-name">SUMMARY</div>
+      <span class="card-badge">Reflect, review & grow every day</span>
+      <span class="arrow">›</span>
+    </a>
+
+    <!-- Habit Tracker 横幅卡 -->
+    <a href="habit-tracker.html" class="nav-card card-habit">
+      <div class="card-icon">🔥</div>
+      <div class="card-info">
+        <div class="card-name">HABIT TRACKER</div>
+        <span class="card-badge">Auto-detected · Exercise · Diet · Input · Output · Tasks</span>
+      </div>
+      <span class="arrow">›</span>
+    </a>
+
+  </div>  <!-- PWA 安装引导横幅（仅 iOS Safari 且未安装时显示） -->
+  <div class="pwa-install-banner" id="pwaInstallBanner" style="display:none">
+    <button class="pwa-banner-close" onclick="dismissPWABanner()" title="Dismiss">✕</button>
+
+    <div class="pwa-banner-head">
+      <div class="pwa-banner-icon">📲</div>
+      <div>
+        <div class="pwa-banner-title">ADD TO HOME SCREEN</div>
+        <div class="pwa-banner-sub">Install this app for the best experience — works offline!</div>
+      </div>
+    </div>
+
+    <!-- 三步引导 -->
+    <div class="pwa-steps">
+      <!-- Step 1: 打开分享 -->
+      <div class="pwa-step pwa-step-highlight">
+        <div class="pwa-step-icon">⬆️</div>
+        <div class="pwa-step-label">Tap<br>Share</div>
+      </div>
+      <div class="pwa-step-arrow">›</div>
+      <!-- Step 2: 下拉找到添加 -->
+      <div class="pwa-step">
+        <div class="pwa-step-icon">📋</div>
+        <div class="pwa-step-label">Scroll<br>Down</div>
+      </div>
+      <div class="pwa-step-arrow">›</div>
+      <!-- Step 3: 添加到主屏幕 -->
+      <div class="pwa-step">
+        <div class="pwa-step-icon">＋</div>
+        <div class="pwa-step-label">Add to<br>Home Screen</div>
+      </div>
+      <div class="pwa-step-arrow">›</div>
+      <!-- Step 4: 确认添加 -->
+      <div class="pwa-step">
+        <div class="pwa-step-icon">✅</div>
+        <div class="pwa-step-label">Tap<br>Add</div>
+      </div>
+    </div>
+
+    <div class="pwa-banner-tip">
+      Safari only · Bottom toolbar → 
+      <span style="color:rgba(76,161,175,0.9);font-weight:700;">Share ⬆️</span>
+       → "Add to Home Screen"
+    </div>
+  </div>
+
+  <!-- 每日提醒面板 -->
+  <div class="reminder-panel">
+    <div class="rp-header">
+      <div class="rp-title"><span>🔔</span>DAILY REMINDER</div>
+      <div class="toggle-wrap" id="toggleWrap" onclick="toggleReminder()">
+        <span class="toggle-label" id="toggleLabel">OFF</span>
+        <div class="toggle" id="toggleBtn"></div>
+      </div>
+    </div>
+    <div class="rp-body" id="rpBody">
+      <span class="rp-label">Remind me at</span>
+      <input type="time" class="rp-time-input" id="reminderTime" value="21:00"/>
+      <button class="rp-save-btn" onclick="saveReminder()">SAVE</button>
+      <div class="rp-status" id="rpStatus">Set a time and tap SAVE</div>
+    </div>
+  </div>
+
+  <div class="footer-tip">💡 所有数据仅保存在本地浏览器，请勿清除浏览器数据</div>
+
+  <!-- 数据管理面板：导出 / 导入 -->
+  <div class="data-panel">
+    <div class="data-panel-header">
+      <div class="data-panel-title"><span>💾</span>DATA BACKUP</div>
+    </div>
+    <div class="data-panel-body">
+      <button class="data-btn btn-export" onclick="exportData()">
+        ⬇️ Export JSON
+      </button>
+      <button class="data-btn btn-import" onclick="document.getElementById('importFileInput').click()">
+        ⬆️ Import JSON
+      </button>
+      <!-- 隐藏文件选择器 -->
+      <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importData(event)"/>
+      <span class="data-msg" id="dataMsg"></span>
+    </div>
+    <div class="data-panel-hint">
+      Export saves all your records as a <code style="color:rgba(255,255,255,0.5)">.json</code> file to your device.<br>
+      Import restores data from a previously exported file — useful when switching devices.
+    </div>
+  </div>
+
+  <!-- 页面内 Toast 通知（iOS Safari 回退方案） -->
+  <div class="in-app-toast" id="inAppToast">
+    <div class="toast-header">
+      <span class="toast-icon">🔔</span>
+      <span class="toast-title">DAILY REMINDER</span>
+      <button class="toast-close" onclick="closeToast()">✕</button>
+    </div>
+    <div class="toast-body" id="toastBody"></div>
+  </div>
+
+<script>
+  const QUOTES = [
+    { text: "每天进步一点点，一年后你会感谢今天坚持的自己。", author: "— 自律者语录" },
+    { text: "纪律是自由的第一形式。坚持记录，就是在为梦想负责。", author: "— 成长哲学" },
+    { text: "不是因为有希望才坚持，而是坚持了才会有希望。", author: "— 励志语录" },
+    { text: "你今天所做的事情，决定了你明天成为的人。", author: "— 自我管理" },
+    { text: "输入是积累，输出是成长。记录是让时间有了价值。", author: "— 知识管理" },
+    { text: "优秀是一种习惯，从今天开始，记录属于你的每一天。", author: "— 行动主义" },
+    { text: "复盘不是批判自己，而是更清楚地看见前进的方向。", author: "— 每日小结" },
+  ];
+
+  // ── 日期 ──
+  function getTodayStr() { return new Date().toISOString().slice(0, 10); }  function formatDisplay(str) {
+    const [y, m, d] = str.split('-');
+    const dt = new Date(str + 'T12:00:00');
+    const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    const days   = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+    return `${months[dt.getMonth()]} ${d}  ·  ${y}  ·  ${days[dt.getDay()]}`;
+  }
+
+  // ── 初始化首页 ──
+  function init() {
+    const today = getTodayStr();
+    document.getElementById('heroDate').textContent = '📅 ' + formatDisplay(today);
+
+    // 随机激励语
+    const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+    document.getElementById('quoteText').textContent = `" ${q.text} "`;
+    document.getElementById('quoteAuthor').textContent = q.author;    // ── TO DO 统计（按完成比例）──
+    const todoKey = `todos_${today}`;
+    const todoRaw = localStorage.getItem(todoKey);
+    let todoPct = 0, todoLabel = 'No tasks yet';
+    if (todoRaw) {
+      try {
+        const todos = JSON.parse(todoRaw);
+        if (Array.isArray(todos) && todos.length > 0) {
+          const done = todos.filter(t => t.completed || t.done).length;
+          todoPct = Math.round(done / todos.length * 100);
+          todoLabel = `${done} / ${todos.length} done`;
+        }
+      } catch(e) {}
+    }
+    setProgress('todo', todoPct, todoLabel);
+
+    // ── MY TIME 统计（按完成比例）──
+    const schedKey = `schedule_${today}`;
+    const schedRaw = localStorage.getItem(schedKey);
+    let schedPct = 0, schedLabel = 'No schedule yet';
+    if (schedRaw) {
+      try {
+        const items = JSON.parse(schedRaw);
+        if (Array.isArray(items) && items.length > 0) {
+          const done = items.filter(i => i.done || i.completed).length;
+          schedPct = Math.round(done / items.length * 100);
+          schedLabel = `${done} / ${items.length} done`;
+        }
+      } catch(e) {}
+    }
+    setProgress('time', schedPct, schedLabel);
+
+    // ── FITNESS 统计（3项全填完 = 100%）──
+    // 3项：fitness条目、diet条目、notes备注
+    const fitKey = `fitnessDiet_${today}`;
+    const fitRaw = localStorage.getItem(fitKey);
+    let fitPct = 0, fitLabel = 'No entries yet';
+    if (fitRaw) {
+      try {
+        const rec = JSON.parse(fitRaw);
+        const fCount = (rec.fitness || []).length;
+        const dCount = (rec.diet || []).length;
+        const hasNotes = !!(rec.notes && rec.notes.trim());
+        const filled = [fCount > 0, dCount > 0, hasNotes].filter(Boolean).length;
+        fitPct = Math.round(filled / 3 * 100);
+        fitLabel = filled === 3 ? `🏃 ${fCount} · 🍽️ ${dCount} · 📝` : `${filled} / 3 filled`;
+      } catch(e) {}
+    }
+    setProgress('fitness', fitPct, fitLabel);
+
+    // ── SUMMARY 统计（8项全填完 = 100%）──
+    // 8项：input、output、myself、better、summary、tomorrowPlan、mood、rating
+    const sumKey = `summary_${today}`;
+    const sumRaw = localStorage.getItem(sumKey);
+    let sumPct = 0, sumLabel = 'Nothing recorded yet';
+    if (sumRaw) {
+      try {
+        const rec = JSON.parse(sumRaw);
+        const filled = [
+          (rec.input        || []).length > 0,
+          (rec.output       || []).length > 0,
+          (rec.myself       || []).length > 0,
+          (rec.better       || []).length > 0,
+          !!(rec.summary    && rec.summary.trim()),
+          !!(rec.tomorrowPlan && rec.tomorrowPlan.trim()),
+          !!(rec.mood       && rec.mood.trim()),
+          (rec.rating       || 0) > 0,
+        ].filter(Boolean).length;
+        sumPct = Math.round(filled / 8 * 100);
+        const mood = rec.mood ? ` ${rec.mood}` : '';
+        sumLabel = filled === 8 ? `All done!${mood}` : `${filled} / 8 filled`;
+      } catch(e) {}
+    }
+    setProgress('summary', sumPct, sumLabel);
+  }  function setProgress(key, pct, label) {
+    const CIRCUMFERENCE = 270.2; // 2 * π * 43
+    const offset = CIRCUMFERENCE * (1 - pct / 100);
+    const ring = document.getElementById(`ring-${key}`);
+    if (ring) ring.style.strokeDashoffset = offset;
+    document.getElementById(`badge-${key}`).textContent = label;
+  }
+  init();
+
+  // ══════════════════════════════════════════
+  // 📲 PWA INSTALL BANNER — iOS Safari 引导
+  // ══════════════════════════════════════════
+  (function initPWABanner() {
+    const BANNER_DISMISSED_KEY = 'pwa_banner_dismissed';
+    const banner = document.getElementById('pwaInstallBanner');
+    if (!banner) return;
+
+    // 1. 已经是 standalone 模式（已安装）→ 不显示
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+
+    // 2. 严格检测 iOS 设备（iPhone/iPad/iPod，排除桌面模拟）
+    const ua = navigator.userAgent;
+    const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream
+               && !/Windows|Macintosh/.test(ua);  // 排除桌面浏览器的 UA
+
+    // 3. 用户本次会话已关闭过
+    const wasDismissed = sessionStorage.getItem(BANNER_DISMISSED_KEY);
+
+    // 四个条件都满足才显示
+    if (!isStandalone && isIOS && !wasDismissed) {
+      setTimeout(() => { banner.style.display = 'block'; }, 800);
+    }
+  })();
+
+  function dismissPWABanner() {
+    const banner = document.getElementById('pwaInstallBanner');
+    if (!banner) return;
+    // 关闭动画
+    banner.style.transition = 'opacity 0.3s ease, transform 0.3s ease, max-height 0.4s ease';
+    banner.style.opacity = '0';
+    banner.style.transform = 'translateY(-10px) scale(0.97)';
+    banner.style.maxHeight = banner.offsetHeight + 'px';
+    setTimeout(() => {
+      banner.style.maxHeight = '0';
+      banner.style.padding   = '0';
+      banner.style.margin    = '0';
+      banner.style.overflow  = 'hidden';
+    }, 280);
+    setTimeout(() => { banner.style.display = 'none'; }, 680);
+    // 本次会话不再弹出
+    sessionStorage.setItem('pwa_banner_dismissed', '1');
+  }
+  // ══════════════════════════════════════════
+  // ══════════════════════════════════════════
+  // 🔔 DAILY REMINDER — 双路径（原生通知 + 页面内 Toast）
+  // ══════════════════════════════════════════
+
+  const REMINDER_KEY = 'reminder_settings';
+  let swReg = null;
+  let reminderTimer = null; // 页面内定时器句柄
+
+  // 注册 Service Worker
+  async function registerSW() {
+    if (!('serviceWorker' in navigator)) return null;
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js');
+      await navigator.serviceWorker.ready;
+      return reg;
+    } catch(e) {
+      console.warn('SW registration failed:', e);
+      return null;
+    }
+  }
+
+  // 读取保存的设置并恢复状态
+  function loadReminderState() {
+    const raw = localStorage.getItem(REMINDER_KEY);
+    if (!raw) return;
+    try {
+      const s = JSON.parse(raw);
+      document.getElementById('reminderTime').value = s.time || '21:00';
+      if (s.enabled) {
+        document.getElementById('toggleBtn').classList.add('on');
+        document.getElementById('toggleLabel').textContent = 'ON';
+        document.getElementById('rpBody').classList.add('visible');
+        updateStatus(s.time, true);
+        // 恢复页面内定时器
+        scheduleInAppReminder(s.time);
+      }
+    } catch(e) {}
+  }
+
+  // 开关切换
+  function toggleReminder() {
+    const btn = document.getElementById('toggleBtn');
+    const lbl = document.getElementById('toggleLabel');
+    const body = document.getElementById('rpBody');
+    const isOn = btn.classList.contains('on');
+    if (isOn) {
+      btn.classList.remove('on');
+      lbl.textContent = 'OFF';
+      body.classList.remove('visible');
+      cancelReminder();
+      const raw = localStorage.getItem(REMINDER_KEY);
+      if (raw) {
+        try { const s = JSON.parse(raw); s.enabled = false; localStorage.setItem(REMINDER_KEY, JSON.stringify(s)); } catch(e) {}
+      }
+      setStatus('Reminder turned off', '');
+    } else {
+      btn.classList.add('on');
+      lbl.textContent = 'ON';
+      body.classList.add('visible');
+    }
+  }
+
+  // 动态生成提醒文案
+  function buildReminderMessages() {
+    const today = getTodayStr();
+    const msgs = [];
+    const sumRaw = localStorage.getItem(`summary_${today}`);
+    const sumFilled = sumRaw ? (() => { try { const r = JSON.parse(sumRaw); return (r.input||[]).length+(r.output||[]).length+(r.myself||[]).length+(r.better||[]).length > 0; } catch(e){ return false; } })() : false;
+    if (!sumFilled) msgs.push('📝 Today\'s summary not filled yet');
+    const todoRaw = localStorage.getItem(`todos_${today}`);
+    const todoOk = todoRaw ? (() => { try { const t = JSON.parse(todoRaw); return t.length > 0 && t.every(x => x.completed || x.done); } catch(e){ return false; } })() : false;
+    if (!todoOk) msgs.push('✅ Some tasks are still pending');
+    const fitRaw = localStorage.getItem(`fitnessDiet_${today}`);
+    const waterOk = fitRaw ? (() => { try { return (JSON.parse(fitRaw).water || 0) >= 6; } catch(e){ return false; } })() : false;
+    if (!waterOk) msgs.push('💧 Haven\'t drunk 6 cups of water yet');
+    return msgs.length > 0 ? msgs : ['You\'ve done great today, keep it up! 🎉'];
+  }
+
+  // ── 页面内 Toast 显示 / 关闭 ──
+  function showInAppToast() {
+    const msgs = buildReminderMessages();
+    const body = document.getElementById('toastBody');
+    body.innerHTML = msgs.map(m => `<p>${m}</p>`).join('');
+    const toast = document.getElementById('inAppToast');
+    toast.classList.add('show');
+    // 10秒后自动消失
+    setTimeout(closeToast, 10000);
+  }
+
+  function closeToast() {
+    document.getElementById('inAppToast').classList.remove('show');
+  }
+
+  // ── 页面内定时器（每天到设定时间触发 Toast）──
+  function scheduleInAppReminder(timeVal) {
+    if (reminderTimer) clearTimeout(reminderTimer);
+    const [h, m] = timeVal.split(':').map(Number);
+    const now = new Date();
+    const target = new Date();
+    target.setHours(h, m, 0, 0);
+    // 如果今天这个时间已经过了，定到明天
+    if (target <= now) target.setDate(target.getDate() + 1);
+    const delay = target - now;
+    reminderTimer = setTimeout(() => {
+      showInAppToast();
+      // 触发后递归，实现每天循环
+      scheduleInAppReminder(timeVal);
+    }, delay);
+  }
+
+  // ── 保存并激活提醒（iOS 不依赖系统通知权限）──
+  async function saveReminder() {
+    const timeVal = document.getElementById('reminderTime').value;
+    if (!timeVal) { setStatus('Please pick a time first', 'warn'); return; }
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+    if (isIOS) {
+      // iOS：直接用页面内定时 Toast，无需通知权限
+      scheduleInAppReminder(timeVal);
+      localStorage.setItem(REMINDER_KEY, JSON.stringify({ time: timeVal, enabled: true }));
+      updateStatus(timeVal, true);
+      document.getElementById('toggleBtn').classList.add('on');
+      document.getElementById('toggleLabel').textContent = 'ON';
+      setStatus('✅ Reminder set! Keep the app open (or add to Home Screen)', 'ok');
+    } else {
+      // 桌面 / Android：使用原生 Notification API + Service Worker
+      if (!('Notification' in window)) {
+        // 回退到页面内 Toast
+        scheduleInAppReminder(timeVal);
+        localStorage.setItem(REMINDER_KEY, JSON.stringify({ time: timeVal, enabled: true }));
+        updateStatus(timeVal, true);
+        setStatus('✅ In-app reminder set', 'ok');
+        return;
+      }
+      let perm = Notification.permission;
+      if (perm === 'denied') {
+        // 权限拒绝也回退到 Toast
+        scheduleInAppReminder(timeVal);
+        localStorage.setItem(REMINDER_KEY, JSON.stringify({ time: timeVal, enabled: true }));
+        updateStatus(timeVal, true);
+        setStatus('🔔 In-app reminder set (notification permission denied)', 'ok');
+        return;
+      }
+      if (perm !== 'granted') perm = await Notification.requestPermission();
+
+      if (!swReg) swReg = await registerSW();
+      const [hour, minute] = timeVal.split(':').map(Number);
+      const messages = buildReminderMessages();
+      if (swReg && swReg.active) {
+        swReg.active.postMessage({ type: 'SCHEDULE_REMINDER', payload: { hour, minute, messages } });
+      }
+      // 同时启动页面内定时器作为双保险
+      scheduleInAppReminder(timeVal);
+      localStorage.setItem(REMINDER_KEY, JSON.stringify({ time: timeVal, enabled: true }));
+      updateStatus(timeVal, true);
+      document.getElementById('toggleBtn').classList.add('on');
+      document.getElementById('toggleLabel').textContent = 'ON';
+    }
+  }
+
+  // 取消提醒
+  function cancelReminder() {
+    if (reminderTimer) { clearTimeout(reminderTimer); reminderTimer = null; }
+    if (swReg && swReg.active) {
+      swReg.active.postMessage({ type: 'CANCEL_REMINDER' });
+    }
+  }
+
+  // 状态文字
+  function setStatus(text, cls) {
+    const el = document.getElementById('rpStatus');
+    el.textContent = text;
+    el.className = 'rp-status' + (cls ? ` ${cls}` : '');
+  }
+
+  function updateStatus(timeVal, enabled) {
+    if (!enabled) { setStatus('Reminder is off', ''); return; }
+    const [h, m] = timeVal.split(':');
+    const hh = parseInt(h), mm = m;
+    const ampm = hh >= 12 ? 'PM' : 'AM';
+    const h12 = hh % 12 || 12;
+    setStatus(`🔔 Reminder set for ${h12}:${mm} ${ampm} every day`, 'ok');
+  }
+
+  // 初始化提醒模块
+  (async () => {
+    swReg = await registerSW();
+    loadReminderState();
+
+    // 监听 SW 激活广播 → 自动恢复定时器
+    if (navigator.serviceWorker) {
+      navigator.serviceWorker.addEventListener('message', (e) => {
+        if (e.data && e.data.type === 'SW_ACTIVATED') {
+          const raw = localStorage.getItem(REMINDER_KEY);
+          if (!raw) return;
+          try {
+            const s = JSON.parse(raw);
+            if (s.enabled && s.time) {
+              const [hour, minute] = s.time.split(':').map(Number);
+              const messages = buildReminderMessages();
+              if (swReg && swReg.active) {
+                swReg.active.postMessage({ type: 'SCHEDULE_REMINDER', payload: { hour, minute, messages } });
+              }
+            }
+          } catch(e) {}
+        }
+      });
+    }
+  })();
+  // ══════════════════════════════════════════
+  // 💾 DATA BACKUP — 导出 / 导入 JSON
+  // ══════════════════════════════════════════
+
+  function exportData() {
+    // 收集 localStorage 中所有 App 相关的 key
+    const data = {};
+    const appKeys = ['reminder_settings'];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (
+        key.startsWith('todos_') ||
+        key.startsWith('schedule_') ||
+        key.startsWith('fitnessDiet_') ||
+        key.startsWith('summary_') ||
+        key === 'reminder_settings'
+      ) {
+        try { data[key] = JSON.parse(localStorage.getItem(key)); }
+        catch(e) { data[key] = localStorage.getItem(key); }
+      }
+    }
+
+    const json = JSON.stringify({ _version: '1.2', _exported: new Date().toISOString(), data }, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    const dateStr = new Date().toISOString().slice(0, 10);
+    a.href     = url;
+    a.download = `mydailylife-backup-${dateStr}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    showDataMsg(`✅ Exported ${Object.keys(data).length} records`, 'ok');
+  }
+
+  function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        // 兼容两种格式：直接 key-value 或 { data: {...} }
+        const records = parsed.data || parsed;
+        if (typeof records !== 'object' || Array.isArray(records)) {
+          showDataMsg('❌ Invalid file format', 'err'); return;
+        }
+        let count = 0;
+        for (const [key, val] of Object.entries(records)) {
+          // 只导入合法的 key，避免污染
+          if (
+            key.startsWith('todos_') ||
+            key.startsWith('schedule_') ||
+            key.startsWith('fitnessDiet_') ||
+            key.startsWith('summary_') ||
+            key === 'reminder_settings'
+          ) {
+            localStorage.setItem(key, JSON.stringify(val));
+            count++;
+          }
+        }
+        showDataMsg(`✅ Imported ${count} records — refreshing...`, 'ok');
+        // 刷新进度环
+        setTimeout(() => { init(); }, 800);
+      } catch(err) {
+        showDataMsg('❌ Failed to parse file', 'err');
+      }
+      // 清空 input，允许重复选同一文件
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  function showDataMsg(text, type) {
+    const el = document.getElementById('dataMsg');
+    el.textContent = text;
+    el.className = `data-msg show ${type}`;
+    setTimeout(() => { el.classList.remove('show'); }, 4000);
+  }
+</script>

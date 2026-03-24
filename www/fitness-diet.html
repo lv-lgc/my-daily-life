@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>FITNESS & DIET</title>
+  <link rel="manifest" href="./manifest.json"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Daily Life"/>
+  <link rel="apple-touch-icon" href="./icons/icon-192.png"/>
+  <style>    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      min-height: 100vh;
+      display: flex; justify-content: center; align-items: flex-start;
+      padding: 20px 12px 60px;
+    }
+    .container {
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      width: 100%; max-width: 620px;
+      padding: 24px 16px;
+    }
+    @media (min-width: 480px) {
+      body { padding: 40px 16px 60px; }
+      .container { padding: 32px; }
+    }
+
+    /* ── 返回按钮 ── */
+    .back-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 2.5px solid #f5576c; color: #f5576c;
+      text-decoration: none; margin-bottom: 20px;
+      transition: all 0.2s; background: transparent;
+    }
+    .back-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .back-btn:hover { background: #f5576c; color: #fff; }
+
+    /* ── 页面标题 ── */    .page-title {
+      display: flex; align-items: center; gap: 14px;
+      font-size: 1.8rem; font-weight: 800;
+      color: #c0392b; margin-bottom: 28px; letter-spacing: 1px;
+    }    .page-title .title-icon {
+      font-size: 2.6rem; line-height: 1;
+      flex-shrink: 0;
+      display: flex; align-items: center;
+    }
+    .page-title .title-text {
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .page-title .title-text span {
+      font-size: 1.5rem; font-weight: 800; letter-spacing: 1px;
+    }
+    .page-title .title-text small {
+      font-size: 0.78rem; font-weight: 500; color: #e17080;
+      letter-spacing: 0.5px;
+    }/* ── 底部日期切换 ── */
+    .date-nav {
+      display: flex; align-items: center; justify-content: center;
+      gap: 16px; margin-top: 24px; padding-top: 20px;
+      border-top: 2px solid #f0f0f0;
+    }    .date-nav button {
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+      color: #fff; border: none; border-radius: 8px;
+      width: 34px; height: 34px; font-size: 1rem; cursor: pointer;
+      transition: opacity 0.2s; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .date-nav button:hover { opacity: 0.8; }
+    .date-nav #currentDate {
+      font-size: 0.85rem; font-weight: 700; color: #c0392b;
+      min-width: 0; text-align: center; flex: 1;
+    }
+
+    /* ══════════════════════════════
+       Section 标题条
+    ══════════════════════════════ */
+    .section-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .section-header.fitness-header {
+      background: linear-gradient(135deg, #f093fb22, #f5576c22);
+      border-left: 4px solid #f5576c;
+    }
+    .section-header.diet-header {
+      background: linear-gradient(135deg, #56ab2f22, #a8e06322);
+      border-left: 4px solid #48bb78;
+    }
+    .section-header .s-icon { font-size: 1.5rem; }
+    .section-header .s-text h2 {
+      font-size: 1.1rem; font-weight: 800; letter-spacing: 1px;
+    }
+    .fitness-header .s-text h2 { color: #c0392b; }
+    .diet-header    .s-text h2 { color: #276749; }
+    .section-header .s-text p {
+      font-size: 0.75rem; color: #999; margin-top: 1px;
+    }
+
+    /* ── 卡片区块 ── */
+    .section-card {
+      border-radius: 14px; padding: 18px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      margin-bottom: 24px;
+    }
+    .section-card.fitness-card { background: linear-gradient(135deg, #fff0f6, #ffe4ef); }
+    .section-card.diet-card    { background: linear-gradient(135deg, #f0fff4, #dcfce7); }    /* ── 输入行 ── */
+    .input-row {
+      display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center;
+    }
+    .input-row input[type="text"],
+    .input-row input[type="number"] {
+      padding: 9px 12px; border: 2px solid #e0e0e0;
+      border-radius: 10px; font-size: 0.88rem; outline: none;
+      transition: border-color 0.2s; min-width: 0;
+    }
+    .input-row input[type="text"]   { flex: 1; min-width: 120px; }
+    .input-row input[type="number"] { width: 80px; flex-shrink: 0; }
+    .input-row input:focus            { border-color: #f5576c; }
+    .input-row input.diet-input:focus { border-color: #48bb78; }
+    .input-row .unit {
+      font-size: 0.8rem; color: #888; white-space: nowrap; flex-shrink: 0;
+    }
+    .input-row button {
+      padding: 9px 14px; border: none; border-radius: 10px;
+      font-size: 1.1rem; cursor: pointer; color: #fff; flex-shrink: 0;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .input-row button:hover { opacity: 0.85; transform: scale(1.05); }
+    .btn-fitness { background: linear-gradient(135deg, #f093fb, #f5576c); }
+    .btn-diet    { background: linear-gradient(135deg, #56ab2f, #a8e063); }
+
+    /* ── 热量查询按钮 ── */
+    .lookup-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: none; border: 1.5px solid #48bb78; color: #276749;
+      border-radius: 8px; padding: 5px 12px; font-size: 0.8rem;
+      cursor: pointer; margin-bottom: 10px; transition: all 0.2s;
+    }
+    .lookup-btn:hover { background: #48bb78; color: #fff; }
+
+    /* ── 热量参考面板 ── */
+    .calorie-panel {
+      display: none; background: #f9fffe; border: 2px solid #b2f5ea;
+      border-radius: 12px; padding: 14px; margin-bottom: 12px;
+    }
+    .calorie-panel.open { display: block; }
+    .calorie-panel h4 {
+      font-size: 0.85rem; color: #276749; margin-bottom: 10px; font-weight: 700;
+    }
+    .calorie-tabs {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .cal-tab {
+      padding: 4px 10px; border-radius: 20px; font-size: 0.75rem;
+      border: 1.5px solid #48bb78; color: #276749; cursor: pointer;
+      background: transparent; transition: all 0.15s;
+    }
+    .cal-tab.active, .cal-tab:hover { background: #48bb78; color: #fff; }
+    .calorie-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    .cal-item {
+      background: #fff; border: 1.5px solid #c6f6d5; border-radius: 8px;
+      padding: 7px 8px; cursor: pointer; transition: all 0.15s;
+      text-align: center;
+    }
+    .cal-item:hover { background: #48bb78; border-color: #48bb78; color: #fff; }
+    .cal-item:hover .cal-name, .cal-item:hover .cal-kcal { color: #fff; }
+    .cal-name { font-size: 0.78rem; font-weight: 600; color: #276749; }
+    .cal-kcal { font-size: 0.7rem; color: #888; margin-top: 1px; }
+
+    /* ── 列表 ── */
+    .item-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .item-list li {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 13px; border-radius: 10px;
+      font-size: 0.88rem; font-weight: 500; gap: 6px;
+    }
+    .item-list li .item-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .item-list li .item-meta { font-size: 0.76rem; color: #888; white-space: nowrap; flex-shrink: 0; }
+    .item-list li .del-btn {
+      background: none; border: none; cursor: pointer;
+      color: #bbb; font-size: 0.95rem; transition: color 0.2s;
+      padding: 2px 5px; border-radius: 6px; flex-shrink: 0;
+    }
+    .item-list li .del-btn:hover { color: #e53e3e; background: #fff0f0; }
+    .fitness-item { background: #fff; border-left: 4px solid #f5576c; }
+    .diet-item    { background: #fff; border-left: 4px solid #48bb78; }
+
+    /* ── 统计行 ── */
+    .summary-row {
+      display: flex; justify-content: space-around;
+      margin-top: 14px; padding-top: 12px;
+      border-top: 1px solid rgba(0,0,0,0.07);
+      flex-wrap: wrap; gap: 8px;
+    }
+    .summary-item { text-align: center; }
+    .summary-item .val { font-size: 1.35rem; font-weight: 800; }
+    .fitness-card .summary-item .val { color: #f5576c; }
+    .diet-card    .summary-item .val { color: #38a169; }
+    .summary-item .lbl { font-size: 0.72rem; color: #999; margin-top: 2px; }    /* ── 喝水 ── */
+    .water-area {
+      margin-top: 4px; padding: 18px 20px;
+      background: linear-gradient(135deg, #e0f7fa, #e8f5e9);
+      border-radius: 14px; border: 2px solid #b2ebf2;
+    }
+    .water-area h3 { font-size: 0.95rem; color: #00796b; margin-bottom: 12px; font-weight: 700; }
+    .water-cups { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .cup {
+      font-size: 1.6rem; cursor: pointer;
+      filter: grayscale(1) opacity(0.35);
+      transition: filter 0.2s, transform 0.15s;
+      user-select: none; line-height: 1;
+    }
+    .cup.filled { filter: grayscale(0) opacity(1); }
+    .cup:hover { transform: scale(1.2); }
+    .water-label {
+      font-size: 0.78rem; color: #00796b; font-weight: 600;
+      margin-left: 4px; white-space: nowrap;
+    }
+
+    /* ── 备注 ── */
+    .notes-area {
+      margin-top: 4px; padding: 18px;
+      background: #fafafa; border-radius: 14px;
+      border: 2px dashed #e0e0e0;
+    }
+    .notes-area h3 { font-size: 0.95rem; color: #555; margin-bottom: 10px; }
+    .notes-area textarea {
+      width: 100%; min-height: 75px; padding: 10px;
+      border: 2px solid #e0e0e0; border-radius: 10px;
+      font-size: 0.88rem; resize: vertical; outline: none;
+      transition: border-color 0.2s; font-family: inherit;
+    }
+    .notes-area textarea:focus { border-color: #f5576c; }    /* ── 自动保存提示 ── */
+    .autosave-tip {
+      text-align: center; font-size: 0.78rem; color: #bbb;
+      margin-top: 18px; letter-spacing: 0.5px;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+      background: #333; color: #fff; padding: 12px 28px;
+      border-radius: 30px; font-size: 0.9rem;
+      opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+    .empty-tip { text-align: center; color: #ccc; font-size: 0.82rem; padding: 14px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 返回 -->
+  <a href="index.html" class="back-btn">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </a>  <!-- 页面标题 -->
+  <div class="page-title">    <span class="title-icon">🍃</span>
+    <div class="title-text">
+      <span>FITNESS &amp; DIET</span>
+      <small>💪 WORKOUT · 🥗 NUTRITION</small>
+    </div>
+  </div>
+
+  <!-- ══ FITNESS Section ══ -->
+  <div class="section-header fitness-header">
+    <span class="s-icon">🏃</span>
+    <div class="s-text">
+      <h2>FITNESS</h2>
+      <p>Log today's workouts & calories burned</p>
+    </div>
+  </div>
+
+  <div class="section-card fitness-card">
+    <div class="input-row">
+      <input type="text" id="fitnessName" placeholder="Exercise (e.g. Running)"/>
+    </div>
+    <div class="input-row">      <input type="number" id="fitnessDuration" placeholder="Min" min="1"/>
+      <span class="unit">min</span>
+      <input type="number" id="fitnessCalories" placeholder="Cal" min="0"/>
+      <span class="unit">kcal</span>
+      <button class="btn-fitness" onclick="addFitness()">＋</button>
+    </div>
+    <ul class="item-list" id="fitnessList"></ul>
+    <div class="summary-row">
+      <div class="summary-item">
+        <div class="val" id="totalDuration">0</div>        <div class="lbl">Duration (min)</div>
+      </div>
+      <div class="summary-item">
+        <div class="val" id="totalCalBurned">0</div>
+        <div class="lbl">Calories Burned (kcal)</div>
+      </div>
+      <div class="summary-item">
+        <div class="val" id="fitnessCount">0</div>
+        <div class="lbl">Exercises</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ DIET Section ══ -->
+  <div class="section-header diet-header">
+    <span class="s-icon">🥗</span>
+    <div class="s-text">
+      <h2>DIET</h2>
+      <p>Log today's meals & calories intake</p>
+    </div>
+  </div>
+
+  <div class="section-card diet-card">
+    <div class="input-row">
+      <input type="text" class="diet-input" id="mealName" placeholder="Meal (e.g. Breakfast · Oatmeal)"/>
+      <input type="number" class="diet-input" id="mealCalories" placeholder="kcal" min="0" style="width:80px"/>
+      <button class="btn-diet" onclick="addMeal()">＋</button>
+    </div>
+
+    <!-- 热量查询按钮 -->    <button class="lookup-btn" onclick="toggleCalPanel()">
+      🔍 Calorie Reference
+    </button>
+
+    <!-- 热量参考面板 -->
+    <div class="calorie-panel" id="caloriePanel">
+      <h4>📊 Common Food Calories (per 100g / serving) — Click to auto-fill</h4>
+      <div class="calorie-tabs">        <button class="cal-tab active" onclick="switchTab(this,'主食')">Staples</button>
+        <button class="cal-tab" onclick="switchTab(this,'蔬菜')">Veggies</button>
+        <button class="cal-tab" onclick="switchTab(this,'肉蛋')">Meat & Eggs</button>
+        <button class="cal-tab" onclick="switchTab(this,'水果')">Fruits</button>
+        <button class="cal-tab" onclick="switchTab(this,'饮品')">Drinks</button>
+        <button class="cal-tab" onclick="switchTab(this,'零食')">Snacks</button>
+      </div>
+      <div class="calorie-grid" id="calorieGrid"></div>
+    </div>
+
+    <ul class="item-list" id="dietList"></ul>
+    <div class="summary-row">
+      <div class="summary-item">
+        <div class="val" id="totalCalIntake">0</div>        <div class="lbl">Calories Intake (kcal)</div>
+      </div>
+      <div class="summary-item">
+        <div class="val" id="mealCount">0</div>
+        <div class="lbl">Meals</div>
+      </div>
+      <div class="summary-item">
+        <div class="val" id="calBalance">0</div>
+        <div class="lbl">Cal Balance (kcal)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 喝水记录 -->
+  <div class="water-area">
+    <h3>💧 Water Intake</h3>
+    <div class="water-cups" id="waterCups">
+      <span class="cup" data-idx="0" onclick="toggleCup(0)">💧</span>
+      <span class="cup" data-idx="1" onclick="toggleCup(1)">💧</span>
+      <span class="cup" data-idx="2" onclick="toggleCup(2)">💧</span>
+      <span class="cup" data-idx="3" onclick="toggleCup(3)">💧</span>
+      <span class="cup" data-idx="4" onclick="toggleCup(4)">💧</span>
+      <span class="cup" data-idx="5" onclick="toggleCup(5)">💧</span>
+      <span class="cup" data-idx="6" onclick="toggleCup(6)">💧</span>
+      <span class="cup" data-idx="7" onclick="toggleCup(7)">💧</span>
+      <span class="water-label" id="waterLabel">0 / 8 cups</span>
+    </div>
+  </div>
+
+  <!-- 备注 -->
+  <div class="notes-area">
+    <h3>📝 Notes</h3>
+    <textarea id="fitnessNotes" placeholder="Record your thoughts on today's workout or diet…" oninput="autoSaveNotes()"></textarea>
+  </div>
+  <div class="autosave-tip">✦ All records are saved automatically in real time</div>
+
+  <!-- 底部日期切换 -->
+  <div class="date-nav">
+    <button onclick="changeDate(-1)">◀</button>
+    <span id="currentDate"></span>
+    <button onclick="changeDate(1)">▶</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── 热量数据库 ──
+  const CALORIE_DB = {
+    '主食': [
+      { name: '白米饭', kcal: 116, unit: '100g' },
+      { name: '馒头', kcal: 233, unit: '100g' },
+      { name: '燕麦片', kcal: 367, unit: '100g' },
+      { name: '全麦面包', kcal: 246, unit: '100g' },
+      { name: '面条(煮)', kcal: 109, unit: '100g' },
+      { name: '玉米', kcal: 86, unit: '100g' },
+      { name: '红薯', kcal: 86, unit: '100g' },
+      { name: '土豆', kcal: 77, unit: '100g' },
+      { name: '饺子(速冻)', kcal: 202, unit: '100g' },
+    ],
+    '蔬菜': [
+      { name: '西兰花', kcal: 33, unit: '100g' },
+      { name: '菠菜', kcal: 23, unit: '100g' },
+      { name: '番茄', kcal: 19, unit: '100g' },
+      { name: '黄瓜', kcal: 15, unit: '100g' },
+      { name: '胡萝卜', kcal: 41, unit: '100g' },
+      { name: '莴笋', kcal: 14, unit: '100g' },
+      { name: '豆腐', kcal: 76, unit: '100g' },
+      { name: '蘑菇', kcal: 22, unit: '100g' },
+      { name: '洋葱', kcal: 39, unit: '100g' },
+    ],
+    '肉蛋': [
+      { name: '鸡胸肉', kcal: 133, unit: '100g' },
+      { name: '猪里脊', kcal: 155, unit: '100g' },
+      { name: '牛腱子', kcal: 106, unit: '100g' },
+      { name: '三文鱼', kcal: 139, unit: '100g' },
+      { name: '鸡蛋', kcal: 72, unit: '1个' },
+      { name: '水煮虾', kcal: 99, unit: '100g' },
+      { name: '猪蹄', kcal: 260, unit: '100g' },
+      { name: '培根', kcal: 400, unit: '100g' },
+      { name: '酸奶(低脂)', kcal: 72, unit: '100g' },
+    ],
+    '水果': [
+      { name: '苹果', kcal: 52, unit: '100g' },
+      { name: '香蕉', kcal: 89, unit: '100g' },
+      { name: '草莓', kcal: 32, unit: '100g' },
+      { name: '蓝莓', kcal: 57, unit: '100g' },
+      { name: '橙子', kcal: 47, unit: '100g' },
+      { name: '西瓜', kcal: 30, unit: '100g' },
+      { name: '葡萄', kcal: 67, unit: '100g' },
+      { name: '芒果', kcal: 60, unit: '100g' },
+      { name: '猕猴桃', kcal: 61, unit: '100g' },
+    ],
+    '饮品': [
+      { name: '全脂牛奶', kcal: 61, unit: '100ml' },
+      { name: '豆浆(无糖)', kcal: 30, unit: '100ml' },
+      { name: '可乐', kcal: 43, unit: '100ml' },
+      { name: '橙汁(鲜榨)', kcal: 45, unit: '100ml' },
+      { name: '美式咖啡', kcal: 5, unit: '250ml' },
+      { name: '拿铁咖啡', kcal: 120, unit: '250ml' },
+      { name: '奶茶(全糖)', kcal: 198, unit: '500ml' },
+      { name: '运动饮料', kcal: 25, unit: '100ml' },
+      { name: '绿茶(无糖)', kcal: 2, unit: '250ml' },
+    ],
+    '零食': [
+      { name: '坚果(混合)', kcal: 607, unit: '100g' },
+      { name: '薯片', kcal: 536, unit: '100g' },
+      { name: '黑巧克力', kcal: 547, unit: '100g' },
+      { name: '饼干(奥利奥)', kcal: 473, unit: '100g' },
+      { name: '酸奶(果味)', kcal: 98, unit: '100g' },
+      { name: '蛋白棒', kcal: 380, unit: '100g' },
+      { name: '冰淇淋', kcal: 200, unit: '100g' },
+      { name: '爆米花', kcal: 375, unit: '100g' },
+      { name: '米饼', kcal: 392, unit: '100g' },
+    ]
+  };
+
+  let activeCat = '主食';
+
+  function toggleCalPanel() {
+    const panel = document.getElementById('caloriePanel');
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open')) renderCalGrid(activeCat);
+  }
+
+  function switchTab(el, cat) {
+    activeCat = cat;
+    document.querySelectorAll('.cal-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    renderCalGrid(cat);
+  }
+
+  function renderCalGrid(cat) {
+    const grid = document.getElementById('calorieGrid');
+    grid.innerHTML = CALORIE_DB[cat].map(item => `
+      <div class="cal-item" onclick="fillMeal('${item.name}', ${item.kcal})">
+        <div class="cal-name">${item.name}</div>
+        <div class="cal-kcal">${item.kcal} kcal/${item.unit}</div>
+      </div>`).join('');
+  }
+
+  function fillMeal(name, kcal) {
+    document.getElementById('mealName').value = name;
+    document.getElementById('mealCalories').value = kcal;
+    // 关闭面板并高亮输入框
+    document.getElementById('caloriePanel').classList.remove('open');
+    document.getElementById('mealName').focus();
+  }
+
+  // ── 日期管理 ──
+  let currentDateStr = getTodayStr();
+
+  function getTodayStr() {
+    return new Date().toISOString().slice(0, 10);
+  }  function formatDisplay(str) {
+    const [y, m, d] = str.split('-');
+    const dt = new Date(str + 'T12:00:00');
+    const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    const days   = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+    return `${months[dt.getMonth()]} ${d}  ·  ${y}  ·  ${days[dt.getDay()]}`;
+  }
+  function changeDate(delta) {
+    const dt = new Date(currentDateStr + 'T12:00:00');
+    dt.setDate(dt.getDate() + delta);
+    currentDateStr = dt.toISOString().slice(0, 10);
+    loadData();
+  }
+
+  // ── 存储 ──
+  function storageKey() { return `fitnessDiet_${currentDateStr}`; }
+  function getRecord() {
+    const raw = localStorage.getItem(storageKey());
+    if (raw) return JSON.parse(raw);
+    return { fitness: [], diet: [], notes: '', water: 0 };
+  }
+  function saveRecord(record) {
+    localStorage.setItem(storageKey(), JSON.stringify(record));
+  }
+
+  // ── FITNESS ──
+  function addFitness() {
+    const name = document.getElementById('fitnessName').value.trim();
+    const dur  = parseInt(document.getElementById('fitnessDuration').value) || 0;
+    const cal  = parseInt(document.getElementById('fitnessCalories').value) || 0;
+    if (!name) { showToast('Please enter an exercise name'); return; }
+    const rec = getRecord();
+    rec.fitness.push({ id: Date.now(), name, duration: dur, calories: cal });
+    saveRecord(rec);
+    document.getElementById('fitnessName').value = '';
+    document.getElementById('fitnessDuration').value = '';
+    document.getElementById('fitnessCalories').value = '';
+    renderFitness(rec.fitness);
+    updateCalBalance();
+  }
+  function deleteFitness(id) {
+    const rec = getRecord();
+    rec.fitness = rec.fitness.filter(i => i.id !== id);
+    saveRecord(rec);
+    renderFitness(rec.fitness);
+    updateCalBalance();
+  }
+  function renderFitness(list) {
+    const ul = document.getElementById('fitnessList');
+    if (!list.length) {
+      ul.innerHTML = '<li class="empty-tip">No workouts logged</li>';
+      updateFitnessStats(list); return;
+    }
+    ul.innerHTML = list.map(i => `
+      <li class="fitness-item">
+        <span class="item-text">🏃 ${i.name}</span>        <span class="item-meta">${i.duration ? i.duration+' min' : ''}${i.calories ? ' · '+i.calories+'kcal' : ''}</span>
+        <button class="del-btn" onclick="deleteFitness(${i.id})" title="Delete">✕</button>
+      </li>`).join('');
+    updateFitnessStats(list);
+  }
+  function updateFitnessStats(list) {
+    document.getElementById('totalDuration').textContent  = list.reduce((s,i)=>s+(i.duration||0),0);
+    document.getElementById('totalCalBurned').textContent = list.reduce((s,i)=>s+(i.calories||0),0);
+    document.getElementById('fitnessCount').textContent   = list.length;
+    updateCalBalance();
+  }
+
+  // ── DIET ──
+  function addMeal() {
+    const name = document.getElementById('mealName').value.trim();
+    const cal  = parseInt(document.getElementById('mealCalories').value) || 0;
+    if (!name) { showToast('Please enter a meal name'); return; }
+    const rec = getRecord();
+    rec.diet.push({ id: Date.now(), name, calories: cal });
+    saveRecord(rec);
+    document.getElementById('mealName').value = '';
+    document.getElementById('mealCalories').value = '';
+    renderDiet(rec.diet);
+    updateCalBalance();
+  }
+  function deleteMeal(id) {
+    const rec = getRecord();
+    rec.diet = rec.diet.filter(i => i.id !== id);
+    saveRecord(rec);
+    renderDiet(rec.diet);
+    updateCalBalance();
+  }
+  function renderDiet(list) {
+    const ul = document.getElementById('dietList');
+    if (!list.length) {
+      ul.innerHTML = '<li class="empty-tip">No meals logged</li>';
+      updateDietStats(list); return;
+    }
+    ul.innerHTML = list.map(i => `
+      <li class="diet-item">
+        <span class="item-text">🍽️ ${i.name}</span>
+        <span class="item-meta">${i.calories ? i.calories+'kcal' : ''}</span>
+        <button class="del-btn" onclick="deleteMeal(${i.id})" title="Delete">✕</button>
+      </li>`).join('');
+    updateDietStats(list);
+  }
+  function updateDietStats(list) {
+    document.getElementById('totalCalIntake').textContent = list.reduce((s,i)=>s+(i.calories||0),0);
+    document.getElementById('mealCount').textContent      = list.length;
+    updateCalBalance();
+  }
+  function updateCalBalance() {
+    const rec    = getRecord();
+    const burned = rec.fitness.reduce((s,i)=>s+(i.calories||0),0);
+    const intake = rec.diet.reduce((s,i)=>s+(i.calories||0),0);
+    const balance = burned - intake;
+    const el = document.getElementById('calBalance');
+    el.textContent = (balance >= 0 ? '+' : '') + balance;
+    el.style.color = balance >= 0 ? '#38a169' : '#e53e3e';
+  }  // ── 喝水 ──
+  function toggleCup(idx) {
+    const rec = getRecord();
+    const current = rec.water || 0;
+    // 点击已填满的最后一杯 → 减1，否则填到 idx+1
+    rec.water = (current === idx + 1) ? idx : idx + 1;
+    saveRecord(rec);
+    renderWater(rec.water);
+  }
+  function renderWater(count) {
+    document.querySelectorAll('.cup').forEach((el, i) => {
+      el.classList.toggle('filled', i < count);
+    });
+    document.getElementById('waterLabel').textContent = `${count} / 8 cups${count >= 8 ? ' 🎉' : ''}`;
+  }
+
+  // ── 备注自动保存 ──
+  function autoSaveNotes() {
+    const rec = getRecord();
+    rec.notes = document.getElementById('fitnessNotes').value;
+    saveRecord(rec);
+  }
+  function loadData() {
+    document.getElementById('currentDate').textContent = formatDisplay(currentDateStr);
+    const rec = getRecord();
+    renderFitness(rec.fitness);
+    renderDiet(rec.diet);
+    document.getElementById('fitnessNotes').value = rec.notes || '';
+    renderWater(rec.water || 0);
+    updateCalBalance();
+  }
+
+  // ── Toast ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ── 键盘快捷键 ──
+  document.getElementById('fitnessName').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('fitnessDuration').focus();
+  });
+  document.getElementById('fitnessCalories').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addFitness();
+  });
+  document.getElementById('mealCalories').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addMeal();
+  });
+  // ── 初始化 ──
+  loadData();
+
+  // ── 注册 Service Worker（维持提醒功能） ──
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>

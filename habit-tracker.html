@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>HABIT TRACKER</title>
+  <link rel="manifest" href="./manifest.json"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Daily Life"/>
+  <link rel="apple-touch-icon" href="./icons/icon-192.png"/>
+  <style>    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+      min-height: 100vh;
+      display: flex; justify-content: center; align-items: flex-start;
+      padding: 20px 12px 60px;
+    }
+    .container {
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+      width: 100%; max-width: 680px; padding: 24px 16px;
+    }
+    @media (min-width: 480px) {
+      body { padding: 40px 16px 60px; }
+      .container { padding: 32px; }
+    }
+
+    /* ── 返回按钮 ── */
+    .back-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.3); color: rgba(255,255,255,0.7);
+      text-decoration: none; margin-bottom: 20px;
+      transition: all 0.2s; background: transparent;
+    }
+    .back-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .back-btn:hover { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.6); }
+
+    /* ── 页面标题 ── */
+    .page-title {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 32px;
+    }
+    .title-icon { font-size: 2.8rem; line-height: 1; flex-shrink: 0; }
+    .title-text { display: flex; flex-direction: column; gap: 3px; }
+    .title-text span { font-size: 1.6rem; font-weight: 800; letter-spacing: 1px; color: #fff; }
+    .title-text small { font-size: 0.78rem; font-weight: 500; color: rgba(255,255,255,0.45); letter-spacing: 0.5px; }
+
+    /* ── 标签切换 ── */
+    .tab-bar {
+      display: flex; gap: 8px; margin-bottom: 28px;
+      background: rgba(255,255,255,0.06); border-radius: 12px; padding: 5px;
+    }
+    .tab-btn {
+      flex: 1; padding: 9px; border: none; border-radius: 9px;
+      font-size: 0.85rem; font-weight: 700; letter-spacing: 0.5px;
+      cursor: pointer; transition: all 0.2s;
+      background: transparent; color: rgba(255,255,255,0.45);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff; box-shadow: 0 4px 12px rgba(102,126,234,0.4);
+    }
+
+    /* ── 日期标题行 ── */
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .section-title {
+      font-size: 0.82rem; font-weight: 700; letter-spacing: 2px;
+      color: rgba(255,255,255,0.4); text-transform: uppercase;
+    }
+    .today-badge {
+      font-size: 0.78rem; color: rgba(255,255,255,0.5);
+      background: rgba(255,255,255,0.08); border-radius: 20px;
+      padding: 4px 12px;
+    }
+
+    /* ── 今日打卡卡片 ── */
+    .today-cards {
+      display: flex; flex-direction: column; gap: 10px;
+      margin-bottom: 36px;
+    }
+    .habit-row {
+      display: flex; align-items: center; gap: 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 14px 18px;
+      transition: all 0.3s;
+    }
+    .habit-row.checked {
+      background: rgba(255,255,255,0.09);
+      border-color: rgba(255,255,255,0.18);
+    }
+    .habit-icon { font-size: 1.6rem; width: 36px; text-align: center; flex-shrink: 0; }
+    .habit-info { flex: 1; }
+    .habit-name {
+      font-size: 0.95rem; font-weight: 700; color: rgba(255,255,255,0.85);
+      margin-bottom: 2px;
+    }
+    .habit-source {
+      font-size: 0.73rem; color: rgba(255,255,255,0.35); font-style: italic;
+    }
+    .habit-status {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0;
+      background: rgba(255,255,255,0.07);
+      border: 2px solid rgba(255,255,255,0.15);
+      transition: all 0.3s;
+    }
+    .habit-row.checked .habit-status {
+      background: linear-gradient(135deg, #43e97b, #38f9d7);
+      border-color: transparent;
+      box-shadow: 0 0 12px rgba(67,233,123,0.5);
+    }
+
+    /* ── 打卡统计条 ── */
+    .today-summary {
+      background: rgba(255,255,255,0.06);
+      border-radius: 14px; padding: 16px 20px;
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 36px;
+    }
+    .ts-num {
+      font-size: 2rem; font-weight: 800; color: #fff; line-height: 1;
+    }
+    .ts-num span { font-size: 1rem; color: rgba(255,255,255,0.4); font-weight: 400; }
+    .ts-bar-wrap { flex: 1; }
+    .ts-bar-label {
+      font-size: 0.72rem; color: rgba(255,255,255,0.4);
+      margin-bottom: 6px; letter-spacing: 0.5px;
+    }
+    .ts-bar {
+      height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;
+    }
+    .ts-bar-fill {
+      height: 100%; border-radius: 4px;
+      background: linear-gradient(90deg, #43e97b, #38f9d7);
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 8px rgba(67,233,123,0.4);
+    }
+    .ts-emoji { font-size: 1.6rem; }
+
+    /* ── 周视图 ── */
+    .week-view, .month-view { display: none; }
+    .week-view.active, .month-view.active { display: block; }    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 20px;
+    }
+    .week-day-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .week-day-label {
+      font-size: 0.62rem; font-weight: 700; letter-spacing: 0.5px;
+      color: rgba(255,255,255,0.35); text-transform: uppercase;
+    }
+    .week-date-num {
+      font-size: 0.65rem; color: rgba(255,255,255,0.25);
+      margin-bottom: 2px;
+    }
+    .week-day-col.today .week-day-label,
+    .week-day-col.today .week-date-num { color: #a78bfa; }    .habit-dot {
+      width: 100%; aspect-ratio: 1; max-width: 36px;
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: all 0.2s;
+      position: relative;
+    }
+    .habit-dot.done {
+      background: linear-gradient(135deg, rgba(67,233,123,0.25), rgba(56,249,215,0.25));
+      border-color: rgba(67,233,123,0.4);
+    }
+    .habit-dot.done::after {
+      content: '✓';
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; color: #43e97b; font-weight: 800;
+    }
+    .week-habit-legend {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px;
+    }
+    .legend-item {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.75rem; color: rgba(255,255,255,0.45);
+    }
+    .legend-icon { font-size: 1rem; }
+
+    /* ── 月视图 ── */
+    .month-nav {
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+      margin-bottom: 16px;
+    }
+    .month-nav button {
+      background: rgba(255,255,255,0.1); border: none; border-radius: 8px;
+      color: #fff; width: 32px; height: 32px; cursor: pointer;
+      font-size: 0.9rem; transition: background 0.2s;
+    }
+    .month-nav button:hover { background: rgba(255,255,255,0.2); }
+    .month-nav .month-label {
+      font-size: 0.95rem; font-weight: 700; color: #fff;
+      min-width: 140px; text-align: center;
+    }
+    .month-weekdays {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      gap: 4px; margin-bottom: 6px;
+    }
+    .month-weekdays div {
+      text-align: center; font-size: 0.65rem; font-weight: 700;
+      color: rgba(255,255,255,0.3); letter-spacing: 1px; padding: 4px 0;
+    }
+    .month-cal {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }    .month-cell {
+      border-radius: 8px; padding: 4px 2px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      min-height: 44px; display: flex; flex-direction: column;
+      align-items: center; gap: 2px;
+      transition: background 0.2s;
+    }
+    .month-cell.empty { background: transparent; border-color: transparent; }
+    .month-cell.today-cell {
+      background: rgba(167,139,250,0.15);
+      border-color: rgba(167,139,250,0.35);
+    }    .month-cell .cell-date {
+      font-size: 0.65rem; font-weight: 700;
+      color: rgba(255,255,255,0.4);
+    }
+    .month-cell.today-cell .cell-date { color: #a78bfa; }
+    .month-cell .cell-dots {
+      display: flex; flex-wrap: wrap; gap: 2px; justify-content: center;
+    }
+    .cdot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+    }
+    .cdot.on { background: #43e97b; box-shadow: 0 0 4px rgba(67,233,123,0.6); }
+
+    /* ── 刷新提示 ── */
+    .refresh-tip {
+      text-align: center; color: rgba(255,255,255,0.2);
+      font-size: 0.75rem; margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 返回 -->
+  <a href="index.html" class="back-btn" title="Back">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </a>
+
+  <!-- 标题 -->
+  <div class="page-title">
+    <div class="title-icon">🔥</div>
+    <div class="title-text">
+      <span>HABIT TRACKER</span>
+      <small>AUTO-DETECTED FROM YOUR DAILY RECORDS</small>
+    </div>
+  </div>
+
+  <!-- Tab切换 -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('today')">TODAY</button>
+    <button class="tab-btn" onclick="switchTab('week')">THIS WEEK</button>
+    <button class="tab-btn" onclick="switchTab('month')">THIS MONTH</button>
+  </div>
+
+  <!-- ══════════ TODAY 视图 ══════════ -->
+  <div id="view-today">
+    <div class="section-header">
+      <span class="section-title">📅 Daily Check-in</span>
+      <span class="today-badge" id="todayLabel">—</span>
+    </div>
+
+    <!-- 今日打卡统计条 -->
+    <div class="today-summary">
+      <div>
+        <div class="ts-num" id="checkedCount">0 <span>/ 5</span></div>
+      </div>
+      <div class="ts-bar-wrap">
+        <div class="ts-bar-label">TODAY'S HABIT SCORE</div>
+        <div class="ts-bar"><div class="ts-bar-fill" id="scoreBar" style="width:0%"></div></div>
+      </div>
+      <div class="ts-emoji" id="scoreEmoji">😴</div>
+    </div>
+
+    <!-- 5个打卡项 -->
+    <div class="today-cards" id="todayCards"></div>
+
+    <div class="refresh-tip">↻ Data is auto-read from your records · Refresh to update</div>
+  </div>
+
+  <!-- ══════════ WEEK 视图 ══════════ -->
+  <div id="view-week" class="week-view">
+    <div class="section-header" style="margin-bottom:14px">
+      <span class="section-title">📊 This Week</span>
+    </div>
+    <div class="week-habit-legend" id="weekLegend"></div>
+    <div class="week-grid" id="weekGrid"></div>
+    <div class="refresh-tip">↻ Showing Mon – Sun of current week</div>
+  </div>
+
+  <!-- ══════════ MONTH 视图 ══════════ -->
+  <div id="view-month" class="month-view">
+    <div class="month-nav">
+      <button onclick="changeMonth(-1)">◀</button>
+      <span class="month-label" id="monthLabel">—</span>
+      <button onclick="changeMonth(1)">▶</button>
+    </div>
+    <div class="month-weekdays">
+      <div>MON</div><div>TUE</div><div>WED</div><div>THU</div>
+      <div>FRI</div><div>SAT</div><div>SUN</div>
+    </div>
+    <div class="month-cal" id="monthCal"></div>
+    <div class="week-habit-legend" id="monthLegend" style="margin-top:16px"></div>
+    <div class="refresh-tip">↻ Dots show which habits were completed each day</div>
+  </div>
+
+</div>
+
+<script>
+  // ── 5个打卡项定义 ──
+  const HABITS = [
+    {
+      id: 'exercise',
+      icon: '🏃',
+      name: 'Exercise',
+      source: 'From Fitness & Diet → Exercise entries',
+      check: (dateStr) => {
+        const raw = localStorage.getItem(`fitnessDiet_${dateStr}`);
+        if (!raw) return false;
+        try { return (JSON.parse(raw).fitness || []).length > 0; } catch(e) { return false; }
+      }
+    },    {
+      id: 'diet',
+      icon: '💧',
+      name: 'Drink Enough Water',
+      source: 'From Fitness & Diet → Water Intake (≥ 6 cups)',
+      check: (dateStr) => {
+        const raw = localStorage.getItem(`fitnessDiet_${dateStr}`);
+        if (!raw) return false;
+        try { return (JSON.parse(raw).water || 0) >= 6; } catch(e) { return false; }
+      }
+    },
+    {
+      id: 'input',
+      icon: '📚',
+      name: 'Had Input',
+      source: 'From Summary → What I learned today',
+      check: (dateStr) => {
+        const raw = localStorage.getItem(`summary_${dateStr}`);
+        if (!raw) return false;
+        try { return (JSON.parse(raw).input || []).length > 0; } catch(e) { return false; }
+      }
+    },
+    {
+      id: 'output',
+      icon: '✍️',
+      name: 'Had Output',
+      source: 'From Summary → What I produced today',
+      check: (dateStr) => {
+        const raw = localStorage.getItem(`summary_${dateStr}`);
+        if (!raw) return false;
+        try { return (JSON.parse(raw).output || []).length > 0; } catch(e) { return false; }
+      }
+    },
+    {
+      id: 'tasks',
+      icon: '✅',
+      name: 'All Tasks Done',
+      source: 'From To Do List → All tasks completed',
+      check: (dateStr) => {
+        const raw = localStorage.getItem(`todos_${dateStr}`);
+        if (!raw) return false;
+        try {
+          const todos = JSON.parse(raw);
+          return Array.isArray(todos) && todos.length > 0 &&
+            todos.every(t => t.completed || t.done);
+        } catch(e) { return false; }
+      }
+    },
+  ];
+
+  // ── 日期工具 ──
+  function getTodayStr() { return new Date().toISOString().slice(0, 10); }
+  function formatShort(str) {
+    const dt = new Date(str + 'T12:00:00');
+    const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+    const [,, d] = str.split('-');
+    return `${months[dt.getMonth()]} ${d} · ${days[dt.getDay()]}`;
+  }
+  function formatMonthLabel(y, m) {
+    const months = ['January','February','March','April','May','June',
+                    'July','August','September','October','November','December'];
+    return `${months[m]}  ${y}`;
+  }
+
+  // ── 评分 emoji ──
+  function scoreEmoji(n) {
+    if (n === 0) return '😴';
+    if (n === 1) return '🌱';
+    if (n === 2) return '💪';
+    if (n === 3) return '🔥';
+    if (n === 4) return '⚡';
+    return '🏆';
+  }
+
+  // ── Tab切换 ──
+  let currentTab = 'today';
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      b.classList.toggle('active', ['today','week','month'][i] === tab);
+    });
+    document.getElementById('view-today').style.display = tab === 'today' ? 'block' : 'none';
+    document.getElementById('view-week').style.display  = tab === 'week'  ? 'block' : 'none';
+    document.getElementById('view-month').style.display = tab === 'month' ? 'block' : 'none';
+
+    if (tab === 'week')  renderWeek();
+    if (tab === 'month') renderMonth();
+  }
+
+  // ════════════════════════════
+  // TODAY 视图
+  // ════════════════════════════
+  function renderToday() {
+    const today = getTodayStr();
+    document.getElementById('todayLabel').textContent = formatShort(today);
+
+    const results = HABITS.map(h => ({ ...h, done: h.check(today) }));
+    const checkedN = results.filter(r => r.done).length;
+
+    document.getElementById('checkedCount').innerHTML = `${checkedN} <span>/ ${HABITS.length}</span>`;
+    document.getElementById('scoreBar').style.width = `${checkedN / HABITS.length * 100}%`;
+    document.getElementById('scoreEmoji').textContent = scoreEmoji(checkedN);
+
+    document.getElementById('todayCards').innerHTML = results.map(r => `
+      <div class="habit-row ${r.done ? 'checked' : ''}">
+        <div class="habit-icon">${r.icon}</div>
+        <div class="habit-info">
+          <div class="habit-name">${r.name}</div>
+          <div class="habit-source">${r.source}</div>
+        </div>
+        <div class="habit-status">${r.done ? '✓' : ''}</div>
+      </div>
+    `).join('');
+  }
+
+  // ════════════════════════════
+  // WEEK 视图
+  // ════════════════════════════
+  function getWeekDates() {
+    const today = new Date(getTodayStr() + 'T12:00:00');
+    // 从周一开始
+    const day = today.getDay(); // 0=Sun
+    const mondayOffset = day === 0 ? -6 : 1 - day;
+    const monday = new Date(today);
+    monday.setDate(today.getDate() + mondayOffset);
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      return d.toISOString().slice(0, 10);
+    });
+  }
+  const WEEK_LABELS = ['MON','TUE','WED','THU','FRI','SAT','SUN'];
+
+  function renderWeek() {
+    const today = getTodayStr();
+    const dates = getWeekDates();
+
+    // 图例
+    document.getElementById('weekLegend').innerHTML = HABITS.map(h =>
+      `<div class="legend-item"><span class="legend-icon">${h.icon}</span>${h.name}</div>`
+    ).join('');
+
+    // 网格
+    let html = '';
+    dates.forEach((dateStr, i) => {
+      const [,, d] = dateStr.split('-');
+      const isToday = dateStr === today;
+      html += `<div class="week-day-col ${isToday ? 'today' : ''}">
+        <div class="week-day-label">${WEEK_LABELS[i]}</div>
+        <div class="week-date-num">${parseInt(d)}</div>`;
+      HABITS.forEach(h => {
+        const done = h.check(dateStr);
+        html += `<div class="habit-dot ${done ? 'done' : ''}" title="${h.name}: ${done ? '✓' : '—'}">
+          <span style="opacity:${done?'0':'0.4'}">${h.icon}</span>
+        </div>`;
+      });
+      html += `</div>`;
+    });
+    document.getElementById('weekGrid').innerHTML = html;
+  }
+
+  // ════════════════════════════
+  // MONTH 视图
+  // ════════════════════════════
+  let viewYear, viewMonth;
+  function initMonthView() {
+    const today = new Date(getTodayStr() + 'T12:00:00');
+    viewYear  = today.getFullYear();
+    viewMonth = today.getMonth(); // 0-based
+  }
+  function changeMonth(delta) {
+    viewMonth += delta;
+    if (viewMonth < 0)  { viewMonth = 11; viewYear--; }
+    if (viewMonth > 11) { viewMonth = 0;  viewYear++; }
+    renderMonth();
+  }
+
+  function renderMonth() {
+    const today = getTodayStr();
+    document.getElementById('monthLabel').textContent = formatMonthLabel(viewYear, viewMonth);
+
+    // 图例
+    document.getElementById('monthLegend').innerHTML = HABITS.map(h =>
+      `<div class="legend-item"><span class="legend-icon">${h.icon}</span>${h.name}</div>`
+    ).join('');
+
+    // 计算当月天数及起始偏移（周一=0）
+    const firstDay = new Date(viewYear, viewMonth, 1).getDay(); // 0=Sun
+    const offset   = firstDay === 0 ? 6 : firstDay - 1; // 转为周一=0
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+    let html = '';
+    // 空白格
+    for (let i = 0; i < offset; i++) {
+      html += `<div class="month-cell empty"></div>`;
+    }
+    // 日期格
+    for (let day = 1; day <= daysInMonth; day++) {
+      const mm = String(viewMonth + 1).padStart(2, '0');
+      const dd = String(day).padStart(2, '0');
+      const dateStr = `${viewYear}-${mm}-${dd}`;
+      const isToday = dateStr === today;
+      const dots = HABITS.map(h => {
+        const done = h.check(dateStr);
+        return `<div class="cdot ${done ? 'on' : ''}" title="${h.name}"></div>`;
+      }).join('');
+      html += `<div class="month-cell ${isToday ? 'today-cell' : ''}">
+        <div class="cell-date">${day}</div>
+        <div class="cell-dots">${dots}</div>
+      </div>`;
+    }
+    document.getElementById('monthCal').innerHTML = html;
+  }
+  // ── 初始化 ──
+  initMonthView();
+  renderToday();
+  // 初始隐藏非active视图
+  document.getElementById('view-week').style.display  = 'none';
+  document.getElementById('view-month').style.display = 'none';
+
+  // ── 注册 Service Worker（维持提醒功能） ──
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>

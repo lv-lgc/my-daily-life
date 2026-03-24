@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>TIME SCHEDULE</title>
+  <link rel="manifest" href="./manifest.json"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Daily Life"/>
+  <link rel="apple-touch-icon" href="./icons/icon-192.png"/>
+  <style>    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #43cea2 0%, #185a9d 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 12px 40px;
+    }
+
+    .container {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 620px;
+      padding: 24px 16px;
+    }
+    @media (min-width: 480px) {
+      body { padding: 40px 16px; }
+      .container { padding: 32px; }
+    }h1 {
+      text-align: center;
+      font-size: 2rem;
+      color: #185a9d;
+      margin-bottom: 28px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #999;
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+    }
+
+    /* ── 页面标题 ── */
+    .page-title {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 28px;
+    }
+    .page-title .title-icon {
+      font-size: 2.6rem; line-height: 1;
+      flex-shrink: 0; display: flex; align-items: center;
+    }
+    .page-title .title-text {
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .page-title .title-text span {
+      font-size: 1.5rem; font-weight: 800; letter-spacing: 1px; color: #185a9d;
+    }
+    .page-title .title-text small {
+      font-size: 0.78rem; font-weight: 500; color: #4a8abf;
+      letter-spacing: 0.5px;
+    }    /* ── 输入行 ── */
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      align-items: stretch;
+    }
+
+    .input-row input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 14px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-row input[type="text"]:focus {
+      border-color: #43cea2;
+    }
+
+    .time-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f7f8ff;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 0 10px;
+      transition: border-color 0.2s;
+    }
+
+    .time-group:focus-within {
+      border-color: #43cea2;
+    }
+
+    .time-group input[type="time"] {
+      border: none;
+      background: transparent;
+      font-size: 0.95rem;
+      outline: none;
+      color: #333;
+      padding: 10px 0;
+      cursor: pointer;
+    }
+
+    .time-sep {
+      color: #aaa;
+      font-size: 0.85rem;
+    }
+
+    .input-row button {
+      padding: 11px 20px;
+      background: linear-gradient(135deg, #43cea2, #185a9d);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .input-row button:hover {
+      opacity: 0.9;
+      transform: scale(1.05);
+    }    /* ── 表头 ── */
+    .table-header {
+      display: grid;
+      grid-template-columns: 1fr auto 32px;
+      gap: 8px;
+      padding: 0 10px 8px;
+      font-size: 0.82rem;
+      color: #aaa;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border-bottom: 2px solid #f0f0f0;
+      margin-bottom: 10px;
+    }
+
+    /* ── 每一条日程 ── */
+    .schedule-list {
+      list-style: none;
+    }
+
+    .schedule-item {
+      display: grid;
+      grid-template-columns: 1fr auto 32px;
+      gap: 8px;
+      align-items: center;
+      padding: 12px 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #f7f8ff;
+      border: 1px solid #ebebff;
+      transition: box-shadow 0.2s;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .schedule-item:hover {
+      box-shadow: 0 4px 16px rgba(67, 206, 162, 0.18);
+    }
+
+    .schedule-item.done {
+      background: #f0f0f0;
+      border-color: #e0e0e0;
+      opacity: 0.65;
+    }
+
+    /* 左侧内容 */
+    .item-content {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .item-content input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #43cea2;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-text {
+      font-size: 1rem;
+      color: #333;
+      word-break: break-word;
+    }
+
+    .schedule-item.done .item-text {
+      text-decoration: line-through;
+      color: #aaa;
+    }    /* 右侧时间 */
+    .item-time {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: #185a9d;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .item-time .time-icon {
+      font-size: 0.9rem;
+    }
+
+    /* 删除按钮 */
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #ccc;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: color 0.2s;
+      justify-self: center;
+    }
+
+    .delete-btn:hover {
+      color: #e53935;
+    }
+
+    /* ── 空状态 ── */
+    .empty-state {
+      text-align: center;
+      color: #ccc;
+      padding: 40px 0;
+      font-size: 1rem;
+    }
+
+    .empty-state span {
+      display: block;
+      font-size: 3rem;
+      margin-bottom: 8px;
+    }
+
+    /* ── 底部统计 & 清除 ── */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stats {
+      font-size: 0.85rem;
+      color: #aaa;
+    }
+
+    .clear-btn {
+      padding: 8px 18px;
+      background: #fff0f0;
+      color: #e53935;
+      border: 2px solid #ffd0d0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }    .clear-btn:hover {
+      background: #e53935;
+      color: #fff;
+      border-color: #e53935;
+    }
+
+    /* ── 底部日期切换 ── */
+    .date-nav {
+      display: flex; align-items: center; justify-content: center;
+      gap: 16px; margin-top: 24px; padding-top: 20px;
+      border-top: 2px solid #f0f0f0;
+    }    .date-nav button {
+      background: linear-gradient(135deg, #43cea2, #185a9d);
+      color: #fff; border: none; border-radius: 8px;
+      width: 34px; height: 34px; font-size: 1rem; cursor: pointer;
+      transition: opacity 0.2s; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .date-nav button:hover { opacity: 0.8; }
+    .date-nav #currentDate {
+      font-size: 0.85rem; font-weight: 700; color: #185a9d;
+      min-width: 0; text-align: center; flex: 1;
+    }.back-btn {
+      display: flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 2.5px solid #185a9d; color: #185a9d;
+      text-decoration: none; margin-bottom: 20px;
+      transition: all 0.2s; background: transparent;
+    }
+    .back-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .back-btn:hover { background: #185a9d; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="container">  <a href="index.html" class="back-btn"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></a>
+  <div class="page-title">
+    <span class="title-icon">⏰</span>
+    <div class="title-text">
+      <span>MY TIME</span>
+      <small>🗓 SCHEDULE · ⏱ PLANNER</small>
+    </div>
+  </div>
+
+  <!-- 输入区 -->
+    <div class="input-row">
+      <input type="text" id="contentInput" placeholder="Task" maxlength="80" />
+      <div class="time-group">
+        <input type="time" id="startTime" />
+        <span class="time-sep">—</span>
+        <input type="time" id="endTime" />
+      </div>
+      <button onclick="addItem()" title="添加">＋</button>
+    </div>
+
+    <!-- 列表表头 -->
+    <div class="table-header">
+      <span>📌 TASK</span>
+      <span>🕐 TIME</span>
+      <span></span>
+    </div>
+
+    <!-- 日程列表 -->
+    <ul class="schedule-list" id="scheduleList"></ul>
+
+    <div class="empty-state" id="emptyState">    <span>📅</span>
+      No tasks yet. Add one now!
+    </div>    <!-- 底部统计 -->
+    <div class="footer">
+      <div class="stats" id="stats">0 tasks · 0 done</div>
+      <button class="clear-btn" onclick="clearDone()">🗑 Clear Done</button>
+    </div>
+
+    <!-- 底部日期切换 -->
+    <div class="date-nav">
+      <button onclick="changeDate(-1)">◀</button>
+      <span id="currentDate"></span>
+      <button onclick="changeDate(1)">▶</button>
+    </div>
+  </div>  <script>
+    // ── 日期管理 ──
+    let currentDateStr = new Date().toISOString().slice(0, 10);
+
+    function storageKey() { return `schedule_${currentDateStr}`; }
+    function saveItems()  { localStorage.setItem(storageKey(), JSON.stringify(items)); }
+    function loadItems()  { items = JSON.parse(localStorage.getItem(storageKey()) || '[]'); }
+
+    function formatDisplay(str) {
+      const [y, , d] = str.split('-');
+      const dt = new Date(str + 'T12:00:00');
+      const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      const days   = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+      return `${months[dt.getMonth()]} ${d}  ·  ${y}  ·  ${days[dt.getDay()]}`;
+    }
+
+    function changeDate(delta) {
+      const dt = new Date(currentDateStr + 'T12:00:00');
+      dt.setDate(dt.getDate() + delta);
+      currentDateStr = dt.toISOString().slice(0, 10);
+      loadItems();
+      render();
+      document.getElementById('currentDate').textContent = formatDisplay(currentDateStr);
+    }
+
+    let items = [];
+
+    // 默认时间：整点
+    const now = new Date();
+    function defaultTimes() {
+      const h = String(now.getHours()).padStart(2,'0');
+      const hNext = String((now.getHours()+1) % 24).padStart(2,'0');
+      document.getElementById('startTime').value = `${h}:00`;
+      document.getElementById('endTime').value   = `${hNext}:00`;
+    }
+    defaultTimes();
+
+    function addItem() {
+      const input = document.getElementById('contentInput');
+      const start = document.getElementById('startTime').value;
+      const end   = document.getElementById('endTime').value;
+      const text  = input.value.trim();
+
+      if (!text) { input.focus(); return; }
+
+      items.push({ id: Date.now(), text, start: start || '', end: end || '', done: false });
+
+      // 按开始时间排序（空时间排最后）
+      items.sort((a, b) => {
+        if (!a.start) return 1;
+        if (!b.start) return -1;
+        return a.start.localeCompare(b.start);
+      });
+
+      input.value = '';
+      input.focus();
+      saveItems();
+      render();
+    }
+
+    function toggleDone(id) {
+      const item = items.find(i => i.id === id);
+      if (item) { item.done = !item.done; saveItems(); render(); }
+    }
+
+    function deleteItem(id) {
+      items = items.filter(i => i.id !== id);
+      saveItems();
+      render();
+    }
+
+    function clearDone() {
+      items = items.filter(i => !i.done);
+      saveItems();
+      render();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    function formatTime(start, end) {
+      if (!start && !end) return '<span style="color:#ccc">—</span>';
+      if (!end) return start;
+      return `${start} — ${end}`;
+    }
+
+    function render() {
+      const list       = document.getElementById('scheduleList');
+      const emptyState = document.getElementById('emptyState');
+      const stats      = document.getElementById('stats');
+
+      const total = items.length;
+      const done  = items.filter(i => i.done).length;
+      stats.textContent = `${total} tasks · ${done} done`;
+
+      if (total === 0) {
+        list.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+      emptyState.style.display = 'none';
+
+      list.innerHTML = items.map(item => `
+        <li class="schedule-item ${item.done ? 'done' : ''}" id="si-${item.id}">
+          <div class="item-content">
+            <input type="checkbox" ${item.done ? 'checked' : ''}
+                   onchange="toggleDone(${item.id})" />
+            <span class="item-text">${escapeHtml(item.text)}</span>
+          </div>
+          <div class="item-time">
+            <span class="time-icon">🕐</span>
+            ${formatTime(item.start, item.end)}
+          </div>
+          <button class="delete-btn" onclick="deleteItem(${item.id})" title="Delete">✕</button>
+        </li>
+      `).join('');
+    }
+
+    document.getElementById('contentInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addItem();
+    });    // ── 初始化 ──
+    loadItems();
+    document.getElementById('currentDate').textContent = formatDisplay(currentDateStr);
+    render();
+
+    // ── 注册 Service Worker（维持提醒功能） ──
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
