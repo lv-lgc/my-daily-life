@@ -593,53 +593,7 @@
       <span class="arrow">›</span>
     </a>
 
-  </div>  <!-- PWA 安装引导横幅（仅 iOS Safari 且未安装时显示） -->
-  <div class="pwa-install-banner" id="pwaInstallBanner" style="display:none">
-    <button class="pwa-banner-close" onclick="dismissPWABanner()" title="Dismiss">✕</button>
-
-    <div class="pwa-banner-head">
-      <div class="pwa-banner-icon">📲</div>
-      <div>
-        <div class="pwa-banner-title">ADD TO HOME SCREEN</div>
-        <div class="pwa-banner-sub">Install this app for the best experience — works offline!</div>
-      </div>
-    </div>
-
-    <!-- 三步引导 -->
-    <div class="pwa-steps">
-      <!-- Step 1: 打开分享 -->
-      <div class="pwa-step pwa-step-highlight">
-        <div class="pwa-step-icon">⬆️</div>
-        <div class="pwa-step-label">Tap<br>Share</div>
-      </div>
-      <div class="pwa-step-arrow">›</div>
-      <!-- Step 2: 下拉找到添加 -->
-      <div class="pwa-step">
-        <div class="pwa-step-icon">📋</div>
-        <div class="pwa-step-label">Scroll<br>Down</div>
-      </div>
-      <div class="pwa-step-arrow">›</div>
-      <!-- Step 3: 添加到主屏幕 -->
-      <div class="pwa-step">
-        <div class="pwa-step-icon">＋</div>
-        <div class="pwa-step-label">Add to<br>Home Screen</div>
-      </div>
-      <div class="pwa-step-arrow">›</div>
-      <!-- Step 4: 确认添加 -->
-      <div class="pwa-step">
-        <div class="pwa-step-icon">✅</div>
-        <div class="pwa-step-label">Tap<br>Add</div>
-      </div>
-    </div>
-
-    <div class="pwa-banner-tip">
-      Safari only · Bottom toolbar → 
-      <span style="color:rgba(76,161,175,0.9);font-weight:700;">Share ⬆️</span>
-       → "Add to Home Screen"
-    </div>
-  </div>
-
-  <!-- 每日提醒面板 -->
+  </div>  <!-- 每日提醒面板 -->
   <div class="reminder-panel">
     <div class="rp-header">
       <div class="rp-title"><span>🔔</span>DAILY REMINDER</div>
@@ -655,30 +609,7 @@
       <div class="rp-status" id="rpStatus">Set a time and tap SAVE</div>
     </div>
   </div>
-
   <div class="footer-tip">💡 所有数据仅保存在本地浏览器，请勿清除浏览器数据</div>
-
-  <!-- 数据管理面板：导出 / 导入 -->
-  <div class="data-panel">
-    <div class="data-panel-header">
-      <div class="data-panel-title"><span>💾</span>DATA BACKUP</div>
-    </div>
-    <div class="data-panel-body">
-      <button class="data-btn btn-export" onclick="exportData()">
-        ⬇️ Export JSON
-      </button>
-      <button class="data-btn btn-import" onclick="document.getElementById('importFileInput').click()">
-        ⬆️ Import JSON
-      </button>
-      <!-- 隐藏文件选择器 -->
-      <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importData(event)"/>
-      <span class="data-msg" id="dataMsg"></span>
-    </div>
-    <div class="data-panel-hint">
-      Export saves all your records as a <code style="color:rgba(255,255,255,0.5)">.json</code> file to your device.<br>
-      Import restores data from a previously exported file — useful when switching devices.
-    </div>
-  </div>
 
   <!-- 页面内 Toast 通知（iOS Safari 回退方案） -->
   <div class="in-app-toast" id="inAppToast">
@@ -800,55 +731,8 @@
     document.getElementById(`badge-${key}`).textContent = label;
   }
   init();
-
   // ══════════════════════════════════════════
-  // 📲 PWA INSTALL BANNER — iOS Safari 引导
-  // ══════════════════════════════════════════
-  (function initPWABanner() {
-    const BANNER_DISMISSED_KEY = 'pwa_banner_dismissed';
-    const banner = document.getElementById('pwaInstallBanner');
-    if (!banner) return;
-
-    // 1. 已经是 standalone 模式（已安装）→ 不显示
-    const isStandalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      window.navigator.standalone === true;
-
-    // 2. 严格检测 iOS 设备（iPhone/iPad/iPod，排除桌面模拟）
-    const ua = navigator.userAgent;
-    const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream
-               && !/Windows|Macintosh/.test(ua);  // 排除桌面浏览器的 UA
-
-    // 3. 用户本次会话已关闭过
-    const wasDismissed = sessionStorage.getItem(BANNER_DISMISSED_KEY);
-
-    // 四个条件都满足才显示
-    if (!isStandalone && isIOS && !wasDismissed) {
-      setTimeout(() => { banner.style.display = 'block'; }, 800);
-    }
-  })();
-
-  function dismissPWABanner() {
-    const banner = document.getElementById('pwaInstallBanner');
-    if (!banner) return;
-    // 关闭动画
-    banner.style.transition = 'opacity 0.3s ease, transform 0.3s ease, max-height 0.4s ease';
-    banner.style.opacity = '0';
-    banner.style.transform = 'translateY(-10px) scale(0.97)';
-    banner.style.maxHeight = banner.offsetHeight + 'px';
-    setTimeout(() => {
-      banner.style.maxHeight = '0';
-      banner.style.padding   = '0';
-      banner.style.margin    = '0';
-      banner.style.overflow  = 'hidden';
-    }, 280);
-    setTimeout(() => { banner.style.display = 'none'; }, 680);
-    // 本次会话不再弹出
-    sessionStorage.setItem('pwa_banner_dismissed', '1');
-  }
-  // ══════════════════════════════════════════
-  // ══════════════════════════════════════════
-  // 🔔 DAILY REMINDER — 双路径（原生通知 + 页面内 Toast）
+  // 🔔 DAILY REMINDER— 双路径（原生通知 + 页面内 Toast）
   // ══════════════════════════════════════════
 
   const REMINDER_KEY = 'reminder_settings';
@@ -1055,85 +939,5 @@
           } catch(e) {}
         }
       });
-    }
-  })();
-  // ══════════════════════════════════════════
-  // 💾 DATA BACKUP — 导出 / 导入 JSON
-  // ══════════════════════════════════════════
-
-  function exportData() {
-    // 收集 localStorage 中所有 App 相关的 key
-    const data = {};
-    const appKeys = ['reminder_settings'];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (
-        key.startsWith('todos_') ||
-        key.startsWith('schedule_') ||
-        key.startsWith('fitnessDiet_') ||
-        key.startsWith('summary_') ||
-        key === 'reminder_settings'
-      ) {
-        try { data[key] = JSON.parse(localStorage.getItem(key)); }
-        catch(e) { data[key] = localStorage.getItem(key); }
-      }
-    }
-
-    const json = JSON.stringify({ _version: '1.2', _exported: new Date().toISOString(), data }, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement('a');
-    const dateStr = new Date().toISOString().slice(0, 10);
-    a.href     = url;
-    a.download = `mydailylife-backup-${dateStr}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-
-    showDataMsg(`✅ Exported ${Object.keys(data).length} records`, 'ok');
-  }
-
-  function importData(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const parsed = JSON.parse(e.target.result);
-        // 兼容两种格式：直接 key-value 或 { data: {...} }
-        const records = parsed.data || parsed;
-        if (typeof records !== 'object' || Array.isArray(records)) {
-          showDataMsg('❌ Invalid file format', 'err'); return;
-        }
-        let count = 0;
-        for (const [key, val] of Object.entries(records)) {
-          // 只导入合法的 key，避免污染
-          if (
-            key.startsWith('todos_') ||
-            key.startsWith('schedule_') ||
-            key.startsWith('fitnessDiet_') ||
-            key.startsWith('summary_') ||
-            key === 'reminder_settings'
-          ) {
-            localStorage.setItem(key, JSON.stringify(val));
-            count++;
-          }
-        }
-        showDataMsg(`✅ Imported ${count} records — refreshing...`, 'ok');
-        // 刷新进度环
-        setTimeout(() => { init(); }, 800);
-      } catch(err) {
-        showDataMsg('❌ Failed to parse file', 'err');
-      }
-      // 清空 input，允许重复选同一文件
-      event.target.value = '';
-    };
-    reader.readAsText(file);
-  }
-
-  function showDataMsg(text, type) {
-    const el = document.getElementById('dataMsg');
-    el.textContent = text;
-    el.className = `data-msg show ${type}`;
-    setTimeout(() => { el.classList.remove('show'); }, 4000);
-  }
+    }  })();
 </script>
